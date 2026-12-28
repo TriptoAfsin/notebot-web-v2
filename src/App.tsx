@@ -12,6 +12,7 @@
 import Footer from "@/components/atoms/layout/footer";
 import Header from "@/components/atoms/layout/header";
 import RouteTransition from "@/components/motion/route-transition";
+import ErrorBoundary from "@/components/error-boundary";
 import { ThemeProvider } from "@/components/theme-provider";
 import { persistOptions, queryClient } from "@/lib/query-client";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
@@ -90,12 +91,14 @@ function RouteBoundary({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   return (
-    <Suspense
-      key={decision.current.key}
-      fallback={<RouteFallback pathname={pathname} />}
-    >
-      {children}
-    </Suspense>
+    <ErrorBoundary resetKey={pathname}>
+      <Suspense
+        key={decision.current.key}
+        fallback={<RouteFallback pathname={pathname} />}
+      >
+        {children}
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 
@@ -182,7 +185,9 @@ function App() {
             {/* Fixed to the viewport, so it sits outside the flex flow and can't
                 shift page layout when it appears. */}
             <PwaUpdatePrompt />
-            <SupportPrompt />
+            <ErrorBoundary silent>
+              <SupportPrompt />
+            </ErrorBoundary>
           </div>
         </BrowserRouter>
       </PersistQueryClientProvider>

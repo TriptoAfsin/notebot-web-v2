@@ -49,6 +49,16 @@
   force = true
 
 # ---------------------------------------------------------------------------
+# A build file that no longer exists is a 404, not index.html. Old tabs and old
+# service workers ask for files from the previous release, and answering those
+# with HTML and status 200 left them with a blank screen.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/assets/*"
+  to = "/index.html"
+  status = 404
+
+# ---------------------------------------------------------------------------
 # SPA fallback. Real files are served first, so this only catches client routes.
 # ---------------------------------------------------------------------------
 [[redirects]]

@@ -4,18 +4,16 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import tsconfigPaths from "vite-tsconfig-paths";
 
-/* Runtime cache generation.
- *
- * The precache needs no version: its entries are content-hashed per build and
- * Workbox's cleanupOutdatedCaches prunes the previous revision on activation.
- * The runtime caches below are the opposite — they're keyed by a fixed name and
- * survive every deploy, so this is the one lever that forces them to be rebuilt.
- *
- * Bump it to hand every client empty runtime caches on their next visit. Note
- * that the superseded caches are orphaned rather than deleted (cleanupOutdated-
- * Caches only touches precaches); the browser evicts them under quota pressure.
- */
-const RUNTIME_CACHE = "v2";
+/* Code that only some visitors need, cached the first time it is used: the PDF
+ * renderer, the markdown renderer and the code highlighter's languages. */
+const HEAVY_CHUNKS = [
+  "pdf-generator",
+  "markdown",
+  "core",
+  "engine-javascript",
+  "github-*",
+  ...["bash", "css", "html", "javascript", "json", "python", "sql", "typescript"],
+].map(name => `assets/${name}-*.js`);
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -32,11 +30,11 @@ export default defineConfig({
        * skipWaiting() itself rather than relying on the page to trigger it. */
       registerType: "prompt",
       workbox: {
-        /* Precache the shell, not the long tail. The default glob swept up every
-         * lazily-split chunk — including the Shiki grammars — and pushed the
-         * precache manifest past 11 MB, which a student on mobile data was
-         * downloading before the app would even open. Route chunks are cached at
-         * runtime instead, the first time they're actually visited. */
+        /* Everything the app needs to start and move between pages, saved as one
+         * matching set per build. The React, query and motion chunks used to be
+         * left out, so an old index.html could start without the files it needs:
+         * a blank screen. HEAVY_CHUNKS stays out; precaching those once pushed
+         * the download past 11 MB. */
         /* PNGs are named individually instead of swept with a recursive glob.
          * The old catch-all pulled in every PNG under public/ — including 1.1 MB
          * of icons left over from before the launcher moved to SVG glyphs, which
@@ -46,21 +44,40 @@ export default defineConfig({
          * install UI fetches those on demand, the app never displays them. */
         globPatterns: [
           "**/*.{css,html,ico,svg,webmanifest,woff2,webp}",
-          "assets/index-*.js",
+          "assets/*.js",
           "pwa-*.png",
           "apple-touch-icon-*.png",
           "maskable-icon-*.png",
         ],
         /* The /about illustrations are ~1.5 MB. Only people who open that page
          * should download them. */
-        globIgnores: ["story/**"],
+        globIgnores: ["story/**", ...HEAVY_CHUNKS],
+        importScripts: ["/sw-rescue.js"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           {
-            // route + vendor chunks: serve instantly, refresh in the background
-            urlPattern: ({ request }) => request.destination === "script",
-            handler: "StaleWhileRevalidate",
-            options: { cacheName: `notebot-scripts-${RUNTIME_CACHE}` },
+            /* The heavy chunks. File names carry a content hash, so a saved copy
+             * is right forever and is never refreshed. After a release the host
+             * may answer for a removed file with index.html and status 200: that
+             * must never be saved as code. */
+            urlPattern: ({ request, sameOrigin, url }) =>
+              sameOrigin &&
+              request.destination === "script" &&
+              url.pathname.startsWith("/assets/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "notebot-code",
+              expiration: { maxEntries: 40 },
+              plugins: [
+                {
+                  cacheWillUpdate: async ({ response }) =>
+                    response.status === 200 &&
+                    /javascript/.test(response.headers.get("content-type") ?? "")
+                      ? response
+                      : null,
+                },
+              ],
+            },
           },
           /* The fontshare and fonts.gstatic.com rules are gone: the fonts are
            * self-hosted now, so they're same-origin and precached by the woff2

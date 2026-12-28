@@ -207,7 +207,7 @@ app** — this redesign replaces the visual and interaction layer only.
 - **Footer — Ft2 inline single line.** Hairline rule above, one row: copyright,
   author credit, solidarity line. No columns, no social row.
 - **Support card** (`molecules/support-card.tsx`): the one ask that comes to the
-  student. Night blue and amber in both modes. Only after three opened items or
+  student. Night blue and amber in both modes. Only after the first opened item or
   five Tex-GPT answers, never on arrival, never with the update notice. Closing it
   means 30 quiet days; three closes, or any support, ends it for good.
 - **Support row** (above the footer line, and as a "Support NoteBot" group in the

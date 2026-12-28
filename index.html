@@ -2,6 +2,53 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Must run before the app's own script. If the app's code can't load (an old
+         saved copy of the site, after a release), drop the stale worker and code
+         cache and reload once from the network, like a hard reload. At most once
+         a minute, never offline, and it never touches saved notes or chats. -->
+    <script>
+      window.notebotRecover = function () {
+        var KEY = "notebot-recovered-at";
+        try {
+          if (!navigator.onLine) return false;
+          if (Date.now() - Number(sessionStorage.getItem(KEY)) < 60000) return false;
+          sessionStorage.setItem(KEY, String(Date.now()));
+        } catch (e) {
+          return false; // can't remember trying, so don't risk a reload loop
+        }
+        var jobs = [];
+        if ("serviceWorker" in navigator) {
+          jobs.push(
+            navigator.serviceWorker.getRegistrations().then(function (all) {
+              return Promise.all(all.map(function (r) { return r.unregister(); }));
+            })
+          );
+        }
+        if ("caches" in window) jobs.push(caches.delete("notebot-code"));
+        var reload = function () { location.reload(); };
+        Promise.all(jobs).then(reload, reload);
+        return true;
+      };
+      window.addEventListener(
+        "error",
+        function (event) {
+          var el = event.target;
+          if (!el || el.tagName !== "SCRIPT" || el.type !== "module") return;
+          if (window.notebotRecover()) return;
+          var show = function () {
+            var root = document.getElementById("root");
+            if (!root || root.firstChild) return;
+            root.innerHTML =
+              '<div style="padding:30vh 16px 0;text-align:center;font-family:system-ui,sans-serif">' +
+              "<p>NoteBot didn’t load. Check your connection, then try again.</p>" +
+              '<button type="button" onclick="location.reload()" style="margin-top:16px;min-height:44px;padding:0 20px;border:1px solid;border-radius:8px">Try again</button></div>';
+          };
+          if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show);
+          else show();
+        },
+        true
+      );
+    </script>
     <!-- was type="image/svg+xml" pointing at a 512px 50 KiB PNG: the wrong MIME
          type, and 50 KiB to draw a 16px tab icon -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

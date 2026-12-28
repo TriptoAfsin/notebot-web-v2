@@ -2,7 +2,7 @@
  *
  * Decides when the floating support card appears. Notes, labs, question banks
  * and syllabuses open in a new tab, so the moment to ask is when the student
- * comes back from the third one, never while they are on their way to it. If it
+ * comes back from the first one and reaches for the next, never on the way to it. If it
  * opened in a background tab, a short pause stands in for the coming back. */
 
 import {

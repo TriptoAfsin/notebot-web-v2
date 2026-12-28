@@ -16,6 +16,7 @@
  */
 
 import { Box } from "@/components/atoms/layout";
+import ErrorBoundary from "@/components/error-boundary";
 import TexGptMark from "@/components/atoms/icons/tex-gpt-mark";
 import UserAvatar from "@/components/atoms/user-avatar";
 import ChatHistoryPanel from "@/components/molecules/chat-history-panel";
@@ -628,15 +629,17 @@ export default function TexGptPage() {
 
             {/* Below the scroll anchor, so it never pushes the answer away. */}
             {askForSupport ? (
-              <Suspense fallback={null}>
-                <div className="support-inline">
-                  <SupportCard
-                    title="Tex-GPT helping you study?"
-                    body="It’s free for you, but not free to run. Help keep it going."
-                    onGone={hideSupport}
-                  />
-                </div>
-              </Suspense>
+              <ErrorBoundary silent>
+                <Suspense fallback={null}>
+                  <div className="support-inline">
+                    <SupportCard
+                      title="Tex-GPT helping you study?"
+                      body="It’s free for you, but not free to run. Help keep it going."
+                      onGone={hideSupport}
+                    />
+                  </div>
+                </Suspense>
+              </ErrorBoundary>
             ) : null}
           </div>
         )}

@@ -1,7 +1,7 @@
 /* When the support card may appear.
  *
- * Only after NoteBot has been useful: three different items opened, or five
- * Tex-GPT answers. Closing it buys 30 quiet days, a third close ends it, and so
+ * Only after NoteBot has been useful: one item opened, or five Tex-GPT
+ * answers. Closing it buys 30 quiet days, a third close ends it, and so
  * does any kind of support. Only counts are stored, on this device, never which
  * notes were opened. */
 
@@ -9,7 +9,7 @@ const STORAGE_KEY = "notebot-support-prompt";
 const QUIET_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_CLOSES = 3;
 
-export const ITEMS_BEFORE_ASKING = 3;
+export const ITEMS_BEFORE_ASKING = 1;
 export const ANSWERS_BEFORE_ASKING = 5;
 
 type State = {
