@@ -75,7 +75,7 @@ function Panel({
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : undefined}
             decoding="async"
-            style={{ objectPosition: focus, transformOrigin: focus }}
+            style={{ objectPosition: focus }}
           />
         </div>
         {overlay}

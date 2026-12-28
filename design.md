@@ -203,9 +203,13 @@ app** — this redesign replaces the visual and interaction layer only.
   centre-right; morphing theme toggle and sheet toggle right. The pill opens a real
   `cmdk` palette — ⌘K/Ctrl-K to open, Esc and backdrop to close, ↑/↓ to move,
   Enter to go. Collapses to an icon below 40 rem; the palette becomes a full-height
-  sheet. The header's element order and position are unchanged from before.
+  sheet. A plain "About" text link sits before the pill at every width.
 - **Footer — Ft2 inline single line.** Hairline rule above, one row: copyright,
   author credit, solidarity line. No columns, no social row.
+- **Support card** (`molecules/support-card.tsx`): the one ask that comes to the
+  student. Night blue and amber in both modes. Only after three opened items or
+  five Tex-GPT answers, never on arrival, never with the update notice. Closing it
+  means 30 quiet days; three closes, or any support, ends it for good.
 - **Support row** (above the footer line, and as a "Support NoteBot" group in the
   nav sheet): SupportKori first, then the GitHub star with its live count, then
   share notes, then Patreon. Brand marks
@@ -230,10 +234,10 @@ app** — this redesign replaces the visual and interaction layer only.
   brush-pen line, cross-hatching, natural proportions, navy with warm amber. Never
   cartoon, 3D or flat vector. Panels use a 2px `--c-story-line` border and 3px
   corners; captions stay light in both modes. Nothing here moves to other pages.
-- Story page motion is the scroll-told scenes (panel holds, camera moves, words
-  arrive on cue), digit roll, the "+N" float and the dot that travels the "How it
+- Story page motion is the scroll-told scenes (drawings
+  drift, words glide in, nothing ever holds the page), digit roll, the "+N" float and the dot that travels the "How it
   works" diagram: four, one over the cap, on this page only. Scenes are driven by
-  scroll position alone and are off for reduced motion and very short screens.
+  scroll position alone and are off for reduced motion.
   The diagram shows only services that really run. A "+N" is always a
   real change in the total, never simulated.
 - Tool page MUST NOT use enrichment.

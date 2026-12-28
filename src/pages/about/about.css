@@ -727,45 +727,22 @@
 }
 
 /* --- The story, told by scrolling ------------------------------------------
- * Each panel holds still while its scene scrolls past. The camera moves through
- * the drawing, the words arrive on their cue, then the scene dims for the next.
+ * Nothing stops or holds: the page always moves with the finger. Each drawing
+ * drifts a little slower than its frame while the camera moves through it, and
+ * the words glide up into place as they arrive.
  *
- * Scroll position drives all of it: no script, nothing runs on its own, and
- * scrolling back rewinds. Browsers without scroll timelines, very short screens
- * and readers who asked for less motion get the plain page, words included.
- *
- * Cues are percentages of the scene's whole trip across the screen. The panel
- * is held from roughly 36% to 64%, so every cue lands inside that. */
-@media screen and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+ * Scroll position drives all of it, on the compositor (transform and opacity
+ * only): no script, and scrolling back rewinds. Browsers without scroll
+ * timelines, and readers who asked for less motion, get the plain page. */
+@media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) and (animation-range: cover 0% cover 100%) {
     .story-scene {
-      --hold: 70svh;
-      --cue: 38%;
       view-timeline: --scene block;
     }
-    /* The room the panel is held for. */
-    .story-scene::after {
-      content: "";
-      display: block;
-      height: var(--hold);
-    }
-    .story-panel {
-      position: sticky;
-      /* Roughly centred for a typical phone panel, never under the header. */
-      top: calc(64px + max(12px, (100svh - 64px - 540px) / 2));
-    }
-
-    .story-art img,
-    .story-art,
-    .story-caption,
-    .story-message p,
-    .story-message span {
-      animation: linear both;
-      animation-timeline: --scene;
-    }
     .story-art img {
-      animation-name: story-push;
-      animation-range: cover 5% cover 95%;
+      animation: story-push linear both;
+      animation-timeline: --scene;
+      will-change: transform;
     }
     [data-camera="pull"] .story-art img {
       animation-name: story-pull;
@@ -776,94 +753,73 @@
     [data-camera="right"] .story-art img {
       animation-name: story-right;
     }
-    .story .story-art {
-      animation-name: story-dim;
-      animation-range: cover 66% cover 90%;
-    }
     .story-caption {
-      animation-name: story-cue;
-      animation-range: cover var(--cue) cover calc(var(--cue) + 9%);
+      animation: story-cue var(--ease-out) both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 34%;
+    }
+    /* Side by side on wide screens, so the second line trails the first. */
+    .story-scene-wide .story-caption {
+      animation-range: entry 40% cover 44%;
     }
     /* A caption with something focused in it must never be mid-cue. */
     .story-caption:focus-within {
       animation: none;
     }
 
-    /* Scene one: the message lands, is "Seen", and nobody answers. */
-    .story-scene:has(.story-message) {
-      --hold: 95svh;
-      --cue: 50%;
-    }
-    .story-message p {
-      animation-name: story-cue;
-      animation-range: cover 33% cover 38%;
+    /* Scene one is on screen from the start, so its beats follow the first
+     * flick of the page: the message lands, is "Seen", and nobody answers. */
+    .story-message p,
+    .story-message span {
+      animation: story-cue var(--ease-out) both;
+      animation-timeline: scroll(root);
+      animation-range: 20px 140px;
     }
     .story-message span {
-      animation-name: story-cue;
-      animation-range: cover 43% cover 46%;
-    }
-    /* The ask should not keep anyone waiting. */
-    .story ~ .story-page .story-scene {
-      --hold: 35svh;
-      --cue: 30%;
-    }
-
-    @media (min-width: 768px) {
-      .story-panel {
-        top: calc(64px + (100svh - 64px - var(--panel-height)) / 2);
-      }
-      /* Side by side, so the second line waits for the first. */
-      .story-scene-wide {
-        --cue: 48%;
-      }
+      animation-range: 180px 280px;
     }
   }
 }
 
 @keyframes story-push {
   from {
-    transform: scale(1.02);
+    transform: translateY(-6%) scale(1.14);
   }
   to {
-    transform: scale(1.24);
+    transform: translateY(6%) scale(1.26);
   }
 }
 @keyframes story-pull {
   from {
-    transform: scale(1.3);
+    transform: translateY(-6%) scale(1.28);
   }
   to {
-    transform: scale(1.02);
+    transform: translateY(6%) scale(1.14);
   }
 }
 @keyframes story-left {
   from {
-    transform: scale(1.16) translateX(-5%);
+    transform: translate(-5%, -5%) scale(1.16);
   }
   to {
-    transform: scale(1.16) translateX(5%);
+    transform: translate(5%, 5%) scale(1.16);
   }
 }
 @keyframes story-right {
   from {
-    transform: scale(1.16) translateX(5%);
+    transform: translate(5%, -5%) scale(1.16);
   }
   to {
-    transform: scale(1.16) translateX(-5%);
+    transform: translate(-5%, 5%) scale(1.16);
   }
 }
 @keyframes story-cue {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(48px);
   }
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes story-dim {
-  to {
-    opacity: 0.35;
   }
 }

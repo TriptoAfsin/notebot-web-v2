@@ -1,0 +1,265 @@
+/* The support card. Sized by its container, not the screen. */
+.support-rail,
+.support-inline {
+  container-type: inline-size;
+}
+.support-rail {
+  position: fixed;
+  z-index: 200;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-md) max(var(--space-md), env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+/* The update notice uses the same spot and matters more. */
+body:has([data-pwa-prompt]) .support-rail {
+  display: none;
+}
+
+.support-card {
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: 440px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: oklch(var(--c-story-panel));
+  color: oklch(var(--c-story-caption) / 0.84);
+  box-shadow: 0 0 0 1px oklch(var(--c-story-caption) / 0.16);
+  pointer-events: auto;
+}
+.support-rail .support-card {
+  max-height: calc(100svh - 88px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow:
+    0 0 0 1px oklch(var(--c-story-caption) / 0.16),
+    0 18px 44px -14px oklch(var(--c-story-line) / 0.6);
+  animation: support-in 320ms var(--ease-out);
+}
+@keyframes support-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .support-rail .support-card {
+    animation: none;
+  }
+}
+
+.support-card :is(a, button) {
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+.support-card :focus-visible {
+  outline: 2px solid oklch(var(--c-story-amber));
+  outline-offset: 2px;
+}
+.support-card-art {
+  position: relative;
+  height: 108px;
+}
+.support-card-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.support-card-close {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: oklch(var(--c-story-caption));
+}
+.support-card-close svg {
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 9px;
+  border-radius: 50%;
+  background: oklch(var(--c-story-night) / 0.82);
+}
+.support-card-close:hover svg {
+  background: oklch(var(--c-story-night));
+}
+
+.support-card-body {
+  padding: 14px var(--space-md) 6px;
+  line-height: 1.45;
+}
+p.support-card-body {
+  padding-block: 18px 20px;
+  outline: 0;
+}
+.support-card-body h2,
+p.support-card-body b {
+  display: block;
+  margin-bottom: var(--space-2xs);
+  color: oklch(var(--c-story-caption));
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.support-card-ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs);
+  margin-top: 14px;
+}
+.support-card-ways a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  border-radius: var(--radius-control);
+  background: oklch(var(--c-story-dusk));
+  color: oklch(var(--c-story-caption));
+  font-weight: 500;
+  white-space: nowrap;
+}
+.support-card-ways a:hover {
+  background: oklch(var(--c-story-dusk) / 0.6);
+}
+.support-card-ways a:active {
+  transform: translateY(1px);
+}
+.support-card-ways a:first-child {
+  grid-column: 1 / -1;
+  min-height: 50px;
+  background: oklch(var(--c-story-amber));
+  color: oklch(var(--c-story-night));
+  font-size: 1.0625rem;
+}
+.support-card-ways a:first-child:hover {
+  background: oklch(var(--c-story-amber) / 0.88);
+}
+.support-card svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.support-card-ways a:not(:first-child) svg,
+.support-card-costs svg {
+  color: oklch(var(--c-story-amber));
+}
+
+.support-card-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-top: var(--space-2xs);
+}
+.support-card-foot button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.support-card-foot button:hover {
+  color: oklch(var(--c-story-caption));
+}
+.support-card-foot svg {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--dur-short) var(--ease-out);
+}
+.support-card-foot [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.support-card-link {
+  text-decoration: underline;
+  text-decoration-color: oklch(var(--c-story-amber));
+  text-underline-offset: 4px;
+}
+
+.support-card-costs {
+  padding-block: var(--space-sm) 10px;
+  border-top: 1px solid oklch(var(--c-story-caption) / 0.18);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.support-card-costs ul {
+  display: grid;
+  gap: 10px;
+  margin-bottom: var(--space-sm);
+}
+.support-card-costs li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 0 10px;
+}
+.support-card-costs svg {
+  grid-row: span 2;
+}
+.support-card-costs b {
+  color: oklch(var(--c-story-caption));
+  font-weight: 500;
+}
+
+@container (max-width: 340px) {
+  .support-card-art {
+    height: 96px;
+  }
+  .support-card-ways a {
+    font-size: 0.9375rem;
+    gap: 5px;
+  }
+  .support-card-foot button {
+    font-size: 0.875rem;
+  }
+}
+@container (min-width: 660px) {
+  .support-card {
+    grid-template-columns: 204px minmax(0, 1fr);
+    max-width: 680px;
+    min-height: 248px;
+  }
+  .support-card-art {
+    height: auto;
+  }
+  .support-card-body {
+    align-self: center;
+    padding: 18px 20px 10px;
+  }
+  .support-card-body h2 {
+    padding-right: 36px;
+    font-size: 1.375rem;
+  }
+  .support-card-close svg {
+    background: none;
+  }
+  .support-card-close:hover svg {
+    background: oklch(var(--c-story-dusk));
+  }
+  .support-card-foot {
+    justify-content: flex-start;
+    gap: var(--space-lg);
+  }
+  .support-card-costs li {
+    grid-template-columns: 20px 7.2rem minmax(0, 1fr);
+  }
+  .support-card-costs svg {
+    grid-row: auto;
+  }
+}
+@media (min-width: 1100px) {
+  .support-rail {
+    justify-content: flex-end;
+    padding-right: var(--space-lg);
+  }
+}

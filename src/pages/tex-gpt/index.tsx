@@ -33,6 +33,7 @@ import { ToastContainer } from "@/components/ui/toast";
 import { APP_CONFIG } from "@/constants/app-config";
 import { useAutoRagSearch } from "@/hooks/networking/ai/auto-rag-search";
 import { useToast } from "@/hooks/use-toast";
+import { ANSWERS_BEFORE_ASKING, mayAskForSupport } from "@/lib/support-prompt";
 import { cn } from "@/lib/utils";
 import { validateContent } from "@/utils/content-filter";
 import {
@@ -55,7 +56,16 @@ import {
   Send,
   TriangleAlert,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+const SupportCard = lazy(() => import("@/components/molecules/support-card"));
 
 type Message = {
   id: string;
@@ -361,6 +371,23 @@ export default function TexGptPage() {
     }
   };
 
+  /* The support card, once this chat has clearly been useful. Reopening an old
+   * chat is not enough: the latest answer has to be from this visit. */
+  const [visitStart] = useState(() => Date.now());
+  const [askForSupport, setAskForSupport] = useState(false);
+  const hideSupport = useCallback(() => setAskForSupport(false), []);
+  useEffect(() => {
+    const answers = messages.filter(m => m.type === "assistant" && !m.isError);
+    const latest = answers[answers.length - 1];
+    if (
+      answers.length >= ANSWERS_BEFORE_ASKING &&
+      latest.timestamp.getTime() > visitStart &&
+      mayAskForSupport()
+    ) {
+      setAskForSupport(true);
+    }
+  }, [messages, visitStart]);
+
   const hasAnswer = messages.some(m => m.type === "assistant" && !m.isError);
 
   return (
@@ -598,6 +625,19 @@ export default function TexGptPage() {
             ) : null}
 
             <Box ref={messagesEndRef} />
+
+            {/* Below the scroll anchor, so it never pushes the answer away. */}
+            {askForSupport ? (
+              <Suspense fallback={null}>
+                <div className="support-inline">
+                  <SupportCard
+                    title="Tex-GPT helping you study?"
+                    body="It’s free for you, but not free to run. Help keep it going."
+                    onGone={hideSupport}
+                  />
+                </div>
+              </Suspense>
+            ) : null}
           </div>
         )}
       </div>

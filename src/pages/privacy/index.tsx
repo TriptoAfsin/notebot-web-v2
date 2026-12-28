@@ -91,6 +91,7 @@ const SECTIONS: readonly LegalSection[] = [
             "Your light / dark theme preference.",
             "A cached copy of the note, lab, syllabus and question-bank index, so the site opens instantly and keeps working offline.",
             "Your TexGPT conversation history — the questions and answers stay in your own browser storage.",
+            "How many items you have opened, and whether you answered or closed the support message, so it doesn't keep asking. Only counts, never which notes.",
             "A small first-party cookie counting how many TexGPT questions you have asked today, so the daily allowance can reset.",
           ]}
         />

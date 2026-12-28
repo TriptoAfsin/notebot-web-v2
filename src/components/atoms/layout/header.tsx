@@ -25,6 +25,8 @@ import {
 import { APP_CONFIG, APP_HEADER_MENU } from "@/constants/app-config";
 import { useGithubStars } from "@/hooks/networking/content/github-stars";
 import { useGetPlatformStatus } from "@/hooks/networking/content/status";
+import AppLink from "@/components/atoms/links/app-link";
+import { APP_PATHS } from "@/constants/path-config";
 import { cn } from "@/lib/utils";
 import { ArrowUpRight, Coffee, Search } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -111,7 +113,7 @@ function Header() {
     <>
       <header
         className={cn(
-          "sticky top-0 z-sticky flex h-16 items-center gap-md px-md md:px-lg",
+          "sticky top-0 z-sticky flex h-16 items-center gap-sm px-md sm:gap-md md:px-lg",
           "border-b border-rule",
           "transition-[background-color,box-shadow,backdrop-filter] duration-short ease-out",
           scrolled
@@ -120,6 +122,18 @@ function Header() {
         )}
       >
         <BrandLogo className="mr-auto block h-10 w-10" width={40} height={40} />
+
+        <AppLink
+          to={APP_PATHS.ABOUT}
+          className={cn(
+            "affordance inline-flex h-11 items-center rounded-control px-xs text-sm font-medium text-ink-2",
+            "decoration-signal underline-offset-4 transition-colors duration-short ease-out",
+            "hover:text-foreground hover:underline",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
+          )}
+        >
+          About
+        </AppLink>
 
         {/* N13: the pill is visible for newcomers, the shortcut is for everyone
             else. Below sm it collapses to the icon alone. */}

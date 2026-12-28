@@ -19,6 +19,7 @@ import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 
 import PwaUpdatePrompt from "@/components/molecules/pwa-update-prompt";
+import SupportPrompt from "@/components/molecules/support-prompt";
 import RouteFallback from "@/components/molecules/route-fallback";
 import { APP_PATHS } from "@/constants/path-config";
 import { isRouteWarm, preloadRoute, ROUTE_CHUNKS } from "@/lib/route-chunks";
@@ -181,6 +182,7 @@ function App() {
             {/* Fixed to the viewport, so it sits outside the flex flow and can't
                 shift page layout when it appears. */}
             <PwaUpdatePrompt />
+            <SupportPrompt />
           </div>
         </BrowserRouter>
       </PersistQueryClientProvider>

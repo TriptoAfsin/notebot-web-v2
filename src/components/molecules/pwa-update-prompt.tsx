@@ -82,6 +82,7 @@ export default function PwaUpdatePrompt() {
   return (
     <div
       role="status"
+      data-pwa-prompt
       aria-live="polite"
       className={cn(
         // pointer-events-none on the rail so the card is the only thing that can
