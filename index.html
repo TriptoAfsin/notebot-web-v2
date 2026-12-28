@@ -39,9 +39,16 @@
             var root = document.getElementById("root");
             if (!root || root.firstChild) return;
             root.innerHTML =
-              '<div style="padding:30vh 16px 0;text-align:center;font-family:system-ui,sans-serif">' +
-              "<p>NoteBot didn’t load. Check your connection, then try again.</p>" +
-              '<button type="button" onclick="location.reload()" style="margin-top:16px;min-height:44px;padding:0 20px;border:1px solid;border-radius:8px">Try again</button></div>';
+              // System colours: this shows when our own CSS may be missing too.
+              '<div style="color-scheme:light dark;background:Canvas;color:CanvasText;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:16px/1.5 system-ui,sans-serif">' +
+              '<img src="/notebot-web-192.webp" alt="" width="112" height="112" onerror="this.remove()">' +
+              '<h1 style="color:inherit;margin:16px 0 4px;font-size:22px;font-weight:700">' +
+              (navigator.onLine ? "NoteBot didn’t start" : "You’re offline") + "</h1>" +
+              '<p style="margin:0 0 24px;max-width:36ch">' +
+              (navigator.onLine
+                ? "Part of the app didn’t download. Trying again usually fixes it."
+                : "Connect to the internet, then try again.") + "</p>" +
+              '<button type="button" onclick="location.reload()" style="font:inherit;font-weight:600;min-height:44px;padding:0 24px;border:0;border-radius:8px;background:CanvasText;color:Canvas;cursor:pointer">Try again</button></div>';
           };
           if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show);
           else show();

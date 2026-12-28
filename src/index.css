@@ -76,8 +76,6 @@
     --c-avatar-to: 62% 0.145 198;
     /* white, as a named token — used only for gloss highlights and inner rims */
     --c-gloss: 100% 0 0;
-    /* the cube's plastic body */
-    --c-cube-body: 22% 0.012 260;
 
     /* 3D glyph surfaces (the launcher icon set).
      *
@@ -141,6 +139,9 @@
     --color-danger: oklch(var(--c-danger));
     --color-danger-wash: oklch(var(--c-danger) / 0.1);
     --color-success: oklch(var(--c-success));
+
+    /* Height of the phone tab bar; everything pinned to the bottom sits on it. */
+    --tabbar-h: 0px;
 
     /* Type — 2+1: display, body, and the mono outlier. No fourth family. */
     --font-display: "Satoshi", ui-sans-serif, system-ui, sans-serif;
@@ -219,7 +220,6 @@
 
     --c-avatar-from: 66% 0.175 258;
     --c-avatar-to: 70% 0.14 198;
-    --c-cube-body: 26% 0.012 260;
 
     /* On the dark ground the coloured surfaces lift a little and shed a touch of
        chroma so they don't vibrate. Paper stays light — see the note above. The
@@ -258,6 +258,21 @@
   body {
     /* clip, never hidden — hidden breaks the sticky header */
     overflow-x: clip;
+  }
+
+  @media (max-width: 767px) {
+    :root {
+      --tabbar-h: calc(3.75rem + env(safe-area-inset-bottom));
+    }
+  }
+  /* With the keyboard open the bar would ride on top of it and eat the screen. */
+  @media (max-width: 767px) and (pointer: coarse) {
+    :root:has(input:focus, textarea:focus) {
+      --tabbar-h: 0px;
+    }
+    :root:has(input:focus, textarea:focus) .tab-bar {
+      visibility: hidden;
+    }
   }
 
   * {
@@ -377,19 +392,234 @@
     color: var(--color-muted);
   }
 
-  /* --- The one orchestrated route entrance ------------------------------ */
+  /* --- The one orchestrated route entrance ------------------------------
+   * A fade only: the page itself does the moving (see RouteTransition). */
   .reveal {
-    opacity: 0;
-    transform: translateY(8px);
-    animation: reveal var(--dur-long) var(--ease-out) forwards;
-    animation-delay: calc(var(--i, 0) * 40ms);
+    animation: reveal var(--dur-short) var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 18ms);
   }
 
   @keyframes reveal {
-    to {
-      opacity: 1;
-      transform: none;
+    from {
+      opacity: 0;
     }
+  }
+
+  /* --- Press ------------------------------------------------------------
+   * Everything tappable gives a little the moment it is touched and springs back
+   * on release. Down is near-instant, up is slower: that is what feels physical. */
+  .press,
+  .press-row {
+    transition: transform var(--dur-short) var(--ease-out);
+  }
+  .press:active {
+    transform: scale(0.94);
+    transition-duration: 50ms;
+  }
+  .press-row:has(> a:active),
+  a.press-row:active {
+    transform: scale(0.98);
+    transition-duration: 50ms;
+  }
+
+  /* --- Pins ------------------------------------------------------------- */
+  .pin-button {
+    color: var(--color-muted);
+    transition:
+      color var(--dur-micro) var(--ease-out),
+      opacity var(--dur-micro) var(--ease-out);
+  }
+  .pin-button svg {
+    opacity: 0.7;
+  }
+  .pin-button[aria-pressed="true"] {
+    color: var(--color-accent);
+  }
+  .pin-button[aria-pressed="true"] svg {
+    fill: currentColor;
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pin-button[aria-pressed="false"] {
+      opacity: 0;
+    }
+    .press-row:hover .pin-button,
+    .pin-button:focus-visible {
+      opacity: 1;
+    }
+    .pin-button[aria-pressed="false"]:hover {
+      color: var(--color-ink);
+    }
+  }
+
+  /* Folds its one child to nothing. The height is never measured. */
+  .fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows 240ms var(--ease-out),
+      opacity 240ms var(--ease-out);
+  }
+  .fold > * {
+    min-height: 0;
+    min-width: 0;
+    margin-inline: -8px;
+    padding-inline: 8px;
+    overflow: hidden;
+  }
+  .fold[data-open="false"] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  .pin-track {
+    --fade-start: 0px;
+    --fade-end: 0px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 11rem;
+    gap: var(--space-sm);
+    /* Room for focus rings inside the scroller. */
+    margin-inline: -4px;
+    padding: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-start),
+      black calc(100% - var(--fade-end)),
+      transparent
+    );
+  }
+  .pin-track::-webkit-scrollbar {
+    display: none;
+  }
+  .pin-track > * {
+    scroll-snap-align: start;
+    scroll-margin-inline: 4px;
+  }
+  .pin-track[data-start="false"] {
+    --fade-start: 28px;
+  }
+  .pin-track[data-end="false"] {
+    --fade-end: 28px;
+  }
+
+  /* --- Phone tab bar ---------------------------------------------------- */
+  .tab-bar {
+    position: fixed;
+    z-index: 200;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: var(--tabbar-h);
+    padding: 0 var(--space-2xs) env(safe-area-inset-bottom);
+    border-top: 1px solid var(--color-rule);
+    background: oklch(var(--c-paper) / 0.9);
+    backdrop-filter: blur(14px);
+  }
+  @media (min-width: 768px) {
+    .tab-bar {
+      display: none;
+    }
+  }
+  .tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: var(--radius-control);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--dur-micro) var(--ease-out);
+  }
+  .tab > span {
+    display: grid;
+    place-items: center;
+    height: 28px;
+    transition: transform var(--dur-short) var(--ease-out);
+  }
+  .tab svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.8;
+  }
+  .tab:active > span {
+    transform: scale(0.84);
+    transition-duration: 50ms;
+  }
+  .tab:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -4px;
+  }
+  .tab[aria-current] {
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+  /* One marker that slides between tabs. */
+  .tab-marker {
+    position: absolute;
+    top: 7px;
+    left: var(--space-2xs);
+    width: calc((100% - 2 * var(--space-2xs)) / 5);
+    height: 28px;
+    transform: translateX(calc(var(--column) * 100%));
+    transition:
+      transform 320ms var(--ease-out),
+      opacity var(--dur-micro) var(--ease-out);
+  }
+  .tab-marker::after {
+    content: "";
+    display: block;
+    width: 52px;
+    height: 100%;
+    margin-inline: auto;
+    border-radius: 14px;
+    background: var(--color-accent-wash);
+  }
+
+  /* --- Morphing header icons -------------------------------------------- */
+  .menu-morph rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform var(--dur-short) var(--ease-out),
+      opacity var(--dur-short) var(--ease-out);
+  }
+  .menu-morph[data-open="true"] rect:nth-child(1) {
+    transform: translateY(5px) rotate(45deg);
+  }
+  .menu-morph[data-open="true"] rect:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  .menu-morph[data-open="true"] rect:nth-child(3) {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+  .theme-morph :is(.theme-bite, .theme-disc, .theme-rays) {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+    transition:
+      transform var(--dur-long) var(--ease-out),
+      opacity var(--dur-long) var(--ease-out);
+  }
+  .theme-morph[data-dark="false"] .theme-bite {
+    transform: translate(13px, -10px);
+  }
+  .theme-morph[data-dark="false"] .theme-disc {
+    transform: scale(0.547);
+  }
+  .theme-morph[data-dark="true"] .theme-rays {
+    opacity: 0;
+    transform: scale(0.45);
   }
 
   /* --- Surface language: hairlines do the work ------------------------- */
@@ -453,10 +683,10 @@
     background: var(--color-paper-3);
   }
 
-  /* the press cancels the lift — 120ms, per the timing canon */
+  /* the press cancels the lift and gives a little */
   a:active > .tile-lift {
-    transform: translateY(0);
-    transition-duration: var(--dur-micro);
+    transform: scale(0.96);
+    transition-duration: 50ms;
   }
 
   /* --- Index row rail --------------------------------------------------
@@ -482,13 +712,21 @@
     transform: scaleY(1);
   }
 
-  .row-chevron {
+  .row-chevron,
+  .row-out {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--color-muted);
     transition: transform var(--dur-short) var(--ease-out);
   }
 
   @media (hover: hover) and (pointer: fine) {
     a:hover .row-chevron {
-      transform: translateX(2px);
+      transform: translateX(3px);
+    }
+    a:hover .row-out {
+      transform: translate(2px, -2px);
     }
   }
 
@@ -535,79 +773,6 @@
     white-space: nowrap;
   }
 
-  /* --- 3D cube loader ---------------------------------------------------
-   * A real CSS 3D cube — six faces on `transform-style: preserve-3d`, tumbling
-   * on two axes. Chosen over a spinner because the app already speaks in
-   * isometric solids, so the busy state belongs to the same visual family as the
-   * icon set. It's transform-only, so it's GPU-composited and costs nothing.
-   *
-   * Size comes from `--cube-size`; the faces derive their offset from it, so one
-   * variable scales the whole thing. */
-  .cube3d {
-    --cube-size: 24px;
-    /* inline-block, not the span default: width/height are ignored on an inline
-       box, which collapsed the whole cube to zero size and rendered nothing */
-    display: inline-block;
-    width: var(--cube-size);
-    height: var(--cube-size);
-    perspective: calc(var(--cube-size) * 4);
-    flex: none;
-  }
-
-  .cube3d__inner {
-    display: block;
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    animation: cube-tumble 5s linear infinite;
-  }
-
-  /* Each face is a 3×3 grid of tiles on a dark plastic body, so the cube reads
-     as a Rubik's cube rather than a solid block — the tile grid is what makes the
-     rotation legible at this size. */
-  .cube3d__face {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    gap: calc(var(--cube-size) * 0.045);
-    padding: calc(var(--cube-size) * 0.045);
-    position: absolute;
-    inset: 0;
-    border-radius: calc(var(--cube-size) * 0.12);
-    background: oklch(var(--c-cube-body));
-    backface-visibility: hidden;
-  }
-
-  .cube3d__tile {
-    border-radius: calc(var(--cube-size) * 0.055);
-    /* Lightness and chroma come from the glyph ramp; only the hue is per-tile,
-       supplied via --tile-hue from the sticker palette. Same discipline as the
-       icon set — one lighting model, many hues. */
-    background: linear-gradient(
-      135deg,
-      oklch(var(--g-body-hi-l) var(--g-body-hi-c) var(--tile-hue, 252)),
-      oklch(var(--g-body-l) var(--g-body-c) var(--tile-hue, 252))
-    );
-  }
-
-  /* The six per-face `translateZ` transforms are applied inline by <CubeLoader>,
-   * not declared here. They previously lived in `.cube3d__face--front` etc., but
-   * the component builds those names as a template string, so Tailwind's scanner
-   * never saw the literals and purged all six rules out of this layer — leaving
-   * every face at z=0 and the cube rendered as a flat 3×3 square. */
-
-  /* Tumbles on two axes at once, so no single face ever sits flat to the viewer
-     long enough to read as a plain square. */
-  @keyframes cube-tumble {
-    0% {
-      transform: rotateX(-24deg) rotateY(0deg) rotateZ(0deg);
-    }
-    100% {
-      transform: rotateX(336deg) rotateY(360deg) rotateZ(0deg);
-    }
-  }
-
   /* --- Gradient avatar --------------------------------------------------- */
   .avatar-gradient {
     background: linear-gradient(
@@ -650,68 +815,136 @@
     }
   }
 
-  /* --- AI answer reveal -------------------------------------------------
-   * The answer assembles block by block instead of appearing all at once.
-   *
-   * Deliberately NOT a per-character typewriter: at any readable character rate
-   * a long answer takes seconds to finish, and the visitor is left waiting on an
-   * animation for text the app already has. This staggers the markdown's own top
-   * level children — paragraphs, lists, headings — so the effect is
-   * length-independent and always settles inside ~460ms.
-   *
-   * Markdown is fully rendered and measured before the animation runs, so
-   * nothing reflows and no fenced block is ever sliced mid-syntax. */
-  .ai-answer > * {
-    animation: ai-block-in 300ms var(--ease-out) both;
+  /* --- AI answer typography --------------------------------------------- */
+  .ai-answer {
+    color: var(--color-ink);
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .ai-answer > * + * {
+    margin-top: var(--space-sm);
+  }
+  .ai-answer :is(h1, h2, h3, h4) {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .ai-answer > * + :is(h1, h2, h3, h4) {
+    margin-top: var(--space-lg);
+  }
+  .ai-answer :is(ul, ol) {
+    padding-inline-start: 1.5rem;
+  }
+  .ai-answer ul {
+    list-style: disc;
+  }
+  .ai-answer ol {
+    list-style: decimal;
+  }
+  .ai-answer li + li,
+  .ai-answer li > :is(ul, ol) {
+    margin-top: var(--space-2xs);
+  }
+  .ai-answer li::marker {
+    color: var(--color-muted);
+  }
+  .ai-answer a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ai-answer blockquote {
+    padding-inline-start: var(--space-sm);
+    border-inline-start: 1px solid var(--color-rule-2);
+    color: var(--color-ink-2);
+  }
+  .ai-answer table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .ai-answer :is(th, td) {
+    padding: var(--space-2xs) var(--space-sm);
+    border-bottom: 1px solid var(--color-rule);
+    text-align: start;
+    vertical-align: top;
   }
 
+  /* --- AI answer reveal -------------------------------------------------
+   * Each block is swept in from the left, like a line being written, and the
+   * next starts before the last ends. Not a typewriter: any length settles
+   * inside a second. The text is all there from the first frame, so nothing
+   * reflows and it can be read or copied at once. */
+  .ai-answer > * {
+    animation: ai-write 620ms var(--ease-out) backwards;
+    animation-delay: 340ms;
+  }
   .ai-answer > *:nth-child(1) {
     animation-delay: 0ms;
   }
   .ai-answer > *:nth-child(2) {
-    animation-delay: 45ms;
-  }
-  .ai-answer > *:nth-child(3) {
     animation-delay: 90ms;
   }
+  .ai-answer > *:nth-child(3) {
+    animation-delay: 170ms;
+  }
   .ai-answer > *:nth-child(4) {
-    animation-delay: 125ms;
+    animation-delay: 240ms;
   }
   .ai-answer > *:nth-child(5) {
-    animation-delay: 155ms;
-  }
-  /* everything past the fifth block lands together — the stagger has already
-     done its job and a long answer must not creep */
-  .ai-answer > *:nth-child(n + 6) {
-    animation-delay: 175ms;
+    animation-delay: 300ms;
   }
 
-  @keyframes ai-block-in {
+  @keyframes ai-write {
+    from,
+    to {
+      mask-image: linear-gradient(100deg, black 40%, transparent 60%);
+      mask-size: 300% 100%;
+    }
     from {
-      opacity: 0;
-      transform: translateY(4px);
+      mask-position: 100% 0;
     }
     to {
-      opacity: 1;
+      mask-position: 0 0;
+    }
+  }
+
+  /* --- Tex-GPT at work: threads weaving ---------------------------------- */
+  .thinking {
+    animation: thinking-in 260ms var(--ease-out);
+  }
+  @keyframes thinking-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .weave {
+    mask-image: linear-gradient(to right, black 55%, transparent);
+  }
+  .weave path {
+    fill: none;
+    stroke: oklch(var(--g-body-l) var(--g-body-c) var(--tile-hue));
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    animation: weave linear infinite;
+  }
+  @keyframes weave {
+    from {
+      transform: translateX(-60px);
+    }
+    to {
       transform: none;
     }
   }
 
-  /* The caret on the pending row — the one place a blink is legitimate, since
-     it sits where the answer is about to be written. */
-  .ai-caret {
-    display: inline-block;
-    width: 0.5ch;
-    height: 1em;
-    vertical-align: text-bottom;
-    background: var(--color-accent);
-    animation: ai-caret 1s steps(2) infinite;
+  /* --- Error screens ----------------------------------------------------- */
+  .status-screen > * {
+    animation: thinking-in 320ms var(--ease-out) backwards;
   }
-
-  @keyframes ai-caret {
-    50% {
-      opacity: 0;
-    }
+  .status-screen > :nth-child(n + 2) {
+    animation-delay: 60ms;
   }
 
   /* --- Theme crossfade --------------------------------------------------
@@ -820,39 +1053,6 @@
 }
 
 /* ---------------------------------------------------------------------------
- * Route transitions
- * View Transitions API where supported; the Framer Motion fallback in
- * <RouteTransition> covers everywhere else.
- * ------------------------------------------------------------------------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  /* The outgoing snapshot is HELD fully opaque underneath while the incoming one
-   * fades in on top of it. A symmetrical crossfade (old → 0 while new → 1)
-   * leaves both partially transparent at the midpoint, which is what let the
-   * canvas show through. Holding the old frame means there is never a
-   * see-through frame at all. */
-  ::view-transition-old(root) {
-    animation: none;
-    opacity: 1;
-  }
-
-  ::view-transition-new(root) {
-    animation: vt-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  @keyframes vt-in {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-}
-
-/* ---------------------------------------------------------------------------
  * Reduced motion — spatial motion collapses to a crossfade.
  * Functional loaders keep running, just slower.
  * ------------------------------------------------------------------------- */
@@ -866,15 +1066,15 @@
   }
 
   .reveal {
-    animation: reveal-reduced 150ms linear forwards;
     animation-delay: 0ms;
   }
 
-  @keyframes reveal-reduced {
-    to {
-      opacity: 1;
-      transform: none;
-    }
+  .press:active,
+  .press-row:has(> a:active),
+  a.press-row:active,
+  a:active > .tile-lift,
+  .tab:active > span {
+    transform: none;
   }
 
   .skeleton::after {
@@ -888,24 +1088,9 @@
     transform: none;
   }
 
-  .ai-caret {
+  /* the threads hold still; the label still shimmers and the seconds count */
+  .weave path {
     animation: none;
-  }
-
-  /* the cube holds a static three-quarter pose and breathes instead of tumbling */
-  .cube3d__inner {
-    animation: none;
-    transform: rotateX(-24deg) rotateY(-38deg);
-  }
-
-  .cube3d {
-    animation: cube-breathe 1.8s var(--ease-in-out) infinite !important;
-  }
-
-  @keyframes cube-breathe {
-    50% {
-      opacity: 0.5;
-    }
   }
 
   .label-working {

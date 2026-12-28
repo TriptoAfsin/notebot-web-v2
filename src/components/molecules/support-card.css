@@ -6,7 +6,7 @@
 .support-rail {
   position: fixed;
   z-index: 200;
-  inset: auto 0 0;
+  inset: auto 0 var(--tabbar-h);
   display: flex;
   justify-content: center;
   padding: 0 var(--space-md) max(var(--space-md), env(safe-area-inset-bottom));
@@ -30,7 +30,7 @@ body:has([data-pwa-prompt]) .support-rail {
   pointer-events: auto;
 }
 .support-rail .support-card {
-  max-height: calc(100svh - 88px);
+  max-height: calc(100svh - 88px - var(--tabbar-h));
   overflow-y: auto;
   overscroll-behavior: contain;
   box-shadow:

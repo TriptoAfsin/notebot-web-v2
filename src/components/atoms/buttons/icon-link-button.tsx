@@ -34,6 +34,38 @@ type IconLinkButtonProps = {
   prefetch?: PrefetchTarget;
 };
 
+/** The same destination as one wide row, for a tile that would sit alone. */
+export function IconLinkBanner({
+  label,
+  hint,
+  icon,
+  path,
+}: {
+  label: string;
+  hint: string;
+  icon: ReactNode;
+  path: string;
+}) {
+  return (
+    <AppLink
+      to={path}
+      external
+      className="press-row rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
+    >
+      <span className="surface-interactive flex items-center gap-sm px-md py-xs">
+        <span className="shrink-0 [&>*]:h-12 [&>*]:w-12">{icon}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-medium text-foreground">{label}</span>
+          <span className="block truncate text-sm text-muted-foreground">
+            {hint}
+          </span>
+        </span>
+        <ArrowUpRight className="row-out" aria-hidden="true" />
+      </span>
+    </AppLink>
+  );
+}
+
 const sizeClasses = {
   sm: "gap-2xs p-2xs",
   regular: "gap-2xs p-xs sm:p-sm",
@@ -43,7 +75,7 @@ const sizeClasses = {
 /** Ceiling so the glyph doesn't balloon on a wide tile. */
 const iconCap = {
   sm: "max-h-10",
-  regular: "max-h-[4.5rem]",
+  regular: "max-h-[4.5rem] md:max-h-20",
   lg: "max-h-24",
 } as const;
 
@@ -82,9 +114,12 @@ export default function IconLinkButton({
         {/* Takes the leftover height. `[&>*]` sizes whatever glyph or <img> the
             caller passed, so the tile owns the geometry rather than the caller. */}
         <span
+          data-takeoff
           className={cn(
             "tile-icon flex min-h-0 w-full flex-1 items-center justify-center",
             "[&>*]:h-full [&>*]:w-auto [&>*]:max-w-full",
+            // The glyphs carry their own margin; a logo image does not.
+            "[&>img]:p-1",
             iconCap[size],
             iconClassName
           )}

@@ -1,73 +1,41 @@
 /* Hallmark · design-system: design.md
  *
- * Error state. Three parts per the copy rules — what broke, why it probably
- * broke, and the one action that fixes it. The glyph carries the state
- * alongside the colour, so it doesn't rely on red alone.
- */
+ * Shown where a page's content failed to load. Being offline is the common case
+ * and needs different words: nothing is broken, and the content loads by itself
+ * once the connection is back (`refetchOnReconnect`). */
 
+import StatusScreen from "@/components/molecules/status-screen";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { RotateCcw, TriangleAlert } from "lucide-react";
-import type { ReactNode } from "react";
+import { useOnline } from "@/hooks/use-online";
+import { RotateCcw } from "lucide-react";
 
-type ErrorComponentProps = {
+export default function ErrorComponent({
+  message = "Something went wrong",
+  hint = "NoteBot’s server didn’t answer. Try again in a moment.",
+  refreshFunc,
+}: {
   message?: string;
   /** One line on what to try next. */
   hint?: string;
   refreshFunc?: () => void;
-  className?: string;
-  messageClassName?: string;
-  iconClassName?: string;
-  icon?: ReactNode;
-};
-
-export default function ErrorComponent({
-  message = "Something went wrong",
-  hint = "This is usually a dropped connection. Try again in a moment.",
-  refreshFunc,
-  className,
-  messageClassName,
-  iconClassName,
-  icon,
-}: ErrorComponentProps) {
+}) {
+  const online = useOnline();
   return (
-    <div
-      role="alert"
-      className={cn(
-        "surface mx-auto my-xl flex max-w-md flex-col items-center gap-sm p-xl text-center",
-        className
-      )}
+    <StatusScreen
+      mood={online ? "broken" : "offline"}
+      title={online ? message : "You’re offline"}
+      hint={
+        online
+          ? hint
+          : "This page isn’t saved on your device yet. It will load when you’re back online."
+      }
     >
-      <span
-        className={cn(
-          "flex h-11 w-11 items-center justify-center rounded-full bg-danger/10",
-          iconClassName
-        )}
-      >
-        {icon ?? (
-          <TriangleAlert className="h-5 w-5 text-danger" aria-hidden="true" />
-        )}
-      </span>
-
-      <p
-        className={cn(
-          "font-display text-base font-bold text-foreground",
-          messageClassName
-        )}
-      >
-        {message}
-      </p>
-
-      {hint ? (
-        <p className="text-balance text-sm text-muted-foreground">{hint}</p>
-      ) : null}
-
       {refreshFunc ? (
-        <Button onClick={refreshFunc} className="mt-xs">
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+        <Button size="lg" onClick={refreshFunc}>
+          <RotateCcw aria-hidden="true" />
           Try again
         </Button>
       ) : null}
-    </div>
+    </StatusScreen>
   );
 }

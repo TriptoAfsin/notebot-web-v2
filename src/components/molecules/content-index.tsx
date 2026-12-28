@@ -16,6 +16,7 @@
 
 import NavigationLinkCard from "@/components/atoms/cards/navigation-link-card";
 import {
+  FileIcon,
   FolderIcon,
   ICON_HUE,
   LabReportsIcon,
@@ -25,7 +26,6 @@ import SearchBox from "@/components/atoms/inputs/search-box";
 import { IndexGridSkeleton } from "@/components/atoms/skeletons";
 import EmptyState from "@/components/molecules/empty-state";
 import ErrorComponent from "@/components/molecules/error-comonent";
-import PageMark from "@/components/molecules/page-mark";
 import {
   Breadcrumbs,
   IndexGrid,
@@ -70,6 +70,18 @@ const KINDS = {
   },
 } as const;
 
+/** "fabric-manufacturing" → "Fabric manufacturing". Course codes stay as they are. */
+function sentence(slug: string) {
+  const text = slug.replace(/-/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** A folder opens another page here; a file opens in a new tab. */
+function ItemIcon({ external, hue }: { external: boolean; hue: number }) {
+  const Icon = external ? FileIcon : FolderIcon;
+  return <Icon className="h-9 w-9" hue={hue} />;
+}
+
 /* -- Level → subjects ---------------------------------------------------- */
 
 export function LevelSubjectsIndex({ kind }: { kind: ContentKind }) {
@@ -109,11 +121,11 @@ export function LevelSubjectsIndex({ kind }: { kind: ContentKind }) {
 
       <PageTitle
         icon={<meta.Icon className="h-8 w-8" />}
-        title="Choose a subject"
+        title={`Level ${level}`}
         meta={
           subjects.length
-            ? `Level ${level} · ${subjects.length} subjects`
-            : `Level ${level}`
+            ? `${meta.label} · ${subjects.length} subjects`
+            : meta.label
         }
       >
         <div className="mt-2xs w-full max-w-sm">
@@ -165,7 +177,8 @@ export function LevelSubjectsIndex({ kind }: { kind: ContentKind }) {
                     url={item?.url}
                     path={`${meta.root}/${level}/${subject}`}
                     isExternal={isExternal}
-                    icon={<FolderIcon className="h-8 w-8" hue={meta.hue} />}
+                    icon={<ItemIcon external={isExternal} hue={meta.hue} />}
+                    pin={{ detail: `${meta.label} · Level ${level}`, hue: meta.hue }}
                     prefetch={
                       isExternal
                         ? undefined
@@ -180,10 +193,6 @@ export function LevelSubjectsIndex({ kind }: { kind: ContentKind }) {
           </IndexGrid>
         </>
       )}
-
-      <PageMark>
-        <meta.Icon className="h-24 w-24" />
-      </PageMark>
     </PageShell>
   );
 }
@@ -212,6 +221,18 @@ export function SubjectTopicsIndex({ kind }: { kind: ContentKind }) {
     [query.data]
   );
 
+  const title = sentence(subName);
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const deferredSearch = useDeferredValue(searchTerm);
+  const filtered = useMemo(() => {
+    const needle = deferredSearch.trim().toLowerCase();
+    if (!needle) return topics;
+    return topics.filter(item =>
+      (item.topic || "").toLowerCase().includes(needle)
+    );
+  }, [topics, deferredSearch]);
+
   const trail: Crumb[] = [
     { label: "Home", href: APP_PATHS.HOME },
     { label: meta.label, href: meta.root },
@@ -225,13 +246,27 @@ export function SubjectTopicsIndex({ kind }: { kind: ContentKind }) {
 
       <PageTitle
         icon={<meta.Icon className="h-8 w-8" />}
-        title="Choose a topic"
+        title={title}
         meta={
           topics.length
-            ? `${subName.replace(/-/g, " ")} · ${topics.length} topics`
-            : subName.replace(/-/g, " ")
+            ? `Level ${level} · ${topics.length} topics`
+            : `Level ${level}`
         }
-      />
+      >
+        {/* A short list is quicker to read than to search. */}
+        {topics.length > 8 ? (
+          <div className="mt-2xs w-full max-w-sm">
+            <SearchBox
+              name={`${kind}-topic-search`}
+              label={`Search ${title}`}
+              placeholder={`Search ${title}…`}
+              onSubmit={setSearchTerm}
+              onChange={setSearchTerm}
+              onClear={() => setSearchTerm("")}
+            />
+          </div>
+        ) : null}
+      </PageTitle>
 
       {query.error ? (
         <ErrorComponent
@@ -245,9 +280,16 @@ export function SubjectTopicsIndex({ kind }: { kind: ContentKind }) {
           title="No topics here yet"
           hint={`Nothing has been uploaded for this subject.`}
         />
+      ) : !filtered.length ? (
+        <EmptyState
+          title="No topics match your search"
+          icon={<SearchX className="h-5 w-5" aria-hidden="true" />}
+          hint={`Nothing matches “${searchTerm.trim()}”.`}
+          action={{ label: "Clear search", onClick: () => setSearchTerm("") }}
+        />
       ) : (
         <IndexGrid columns={3}>
-          {topics.map((item, index) => {
+          {filtered.map((item, index) => {
             const topicSlug = item?.route?.split("/").pop() || "";
             const isExternal = Boolean(item?.url);
             return (
@@ -257,17 +299,14 @@ export function SubjectTopicsIndex({ kind }: { kind: ContentKind }) {
                   url={item?.url}
                   path={`${meta.root}/${level}/${subName}/${topicSlug}`}
                   isExternal={isExternal}
-                  icon={<FolderIcon className="h-8 w-8" hue={meta.hue} />}
+                  icon={<ItemIcon external={isExternal} hue={meta.hue} />}
+                  pin={{ detail: `${title} · Level ${level}`, hue: meta.hue }}
                 />
               </RevealItem>
             );
           })}
         </IndexGrid>
       )}
-
-      <PageMark>
-        <meta.Icon className="h-24 w-24" />
-      </PageMark>
     </PageShell>
   );
 }
@@ -343,16 +382,13 @@ export function TopicFilesIndex({ kind }: { kind: ContentKind }) {
                 // every leaf here is a hosted file, so it always leaves the app
                 path={item?.url ?? "#"}
                 isExternal
-                icon={<meta.Icon className="h-8 w-8" />}
+                icon={<ItemIcon external hue={meta.hue} />}
+                pin={{ detail: `${sentence(topic)} · Level ${level}`, hue: meta.hue }}
               />
             </RevealItem>
           ))}
         </IndexGrid>
       )}
-
-      <PageMark>
-        <meta.Icon className="h-24 w-24" />
-      </PageMark>
     </PageShell>
   );
 }

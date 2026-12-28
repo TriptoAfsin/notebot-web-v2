@@ -7,7 +7,6 @@
 
 import { LevelIcon, NotesIcon } from "@/components/atoms/icons/dimensional";
 import NavigationLinkCard from "@/components/atoms/cards/navigation-link-card";
-import PageMark from "@/components/molecules/page-mark";
 import {
   Breadcrumbs,
   IndexGrid,
@@ -58,10 +57,6 @@ export default function NotesPage() {
           />
         </RevealItem>
       </IndexGrid>
-
-      <PageMark>
-        <NotesIcon className="h-24 w-24" />
-      </PageMark>
     </PageShell>
   );
 }

@@ -6,7 +6,6 @@ import {
   LabReportsIcon,
   LevelIcon,
 } from "@/components/atoms/icons/dimensional";
-import PageMark from "@/components/molecules/page-mark";
 import {
   Breadcrumbs,
   IndexGrid,
@@ -52,10 +51,6 @@ export default function LabReportsPage() {
           </RevealItem>
         ))}
       </IndexGrid>
-
-      <PageMark>
-        <LabReportsIcon className="h-24 w-24" />
-      </PageMark>
     </PageShell>
   );
 }

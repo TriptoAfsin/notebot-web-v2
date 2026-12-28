@@ -34,6 +34,16 @@ function toApiError(error: unknown, context: string): ApiError {
       );
     }
 
+    if (error.code === "ERR_NETWORK") {
+      return new ApiError(
+        navigator.onLine
+          ? "We couldn’t reach NoteBot’s server. Try again in a moment."
+          : "You’re offline. Reconnect, then try again.",
+        undefined,
+        { cause: error }
+      );
+    }
+
     if (status === 404) {
       return new ApiError("We couldn't find that content.", 404, {
         cause: error,
@@ -91,7 +101,7 @@ export async function postJson<T>(
 
 /** Client errors won't fix themselves — only retry transport and 5xx faults. */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
-  if (failureCount >= 2) return false;
+  if (failureCount >= 2 || !navigator.onLine) return false;
   const status = error instanceof ApiError ? error.status : undefined;
   if (status && status >= 400 && status < 500) return false;
   return true;

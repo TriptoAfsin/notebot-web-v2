@@ -78,7 +78,7 @@ export function PageTitle({
   return (
     <div className="mb-lg flex flex-col gap-sm">
       <div className="flex items-center gap-sm">
-        {icon ? <span className="shrink-0">{icon}</span> : <span className="accent-tick" />}
+        {icon ? <span data-landing className="relative z-raised shrink-0">{icon}</span> : <span className="accent-tick" />}
         <h1 className="text-xl font-bold">{title}</h1>
       </div>
       {meta ? <p className="label-mono">{meta}</p> : null}

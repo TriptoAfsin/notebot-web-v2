@@ -87,7 +87,7 @@ export default function PwaUpdatePrompt() {
       className={cn(
         // pointer-events-none on the rail so the card is the only thing that can
         // intercept a tap near the bottom edge
-        "pointer-events-none fixed inset-x-0 bottom-0 z-toast flex justify-center px-md"
+        "pointer-events-none fixed inset-x-0 bottom-[var(--tabbar-h)] z-toast flex justify-center px-md"
       )}
       // clears the home-indicator / system nav bar in the installed PWA
       style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}

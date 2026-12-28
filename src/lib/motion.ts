@@ -1,9 +1,5 @@
 import type { CSSProperties } from "react";
 
-/** True when the browser can drive a real cross-document view transition. */
-export const supportsViewTransitions =
-  typeof document !== "undefined" && "startViewTransition" in document;
-
 /** True when the visitor has asked for less motion. */
 export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
@@ -13,10 +9,10 @@ export function prefersReducedMotion(): boolean {
 /**
  * Stagger index for the `.reveal` class.
  *
- * The entrance is CSS-driven (one `animation-delay: calc(var(--i) * 40ms)`)
+ * The entrance is CSS-driven (one `animation-delay: calc(var(--i) * 18ms)`)
  * rather than a Framer variant per row — a 60-row subject list would otherwise
  * mount 60 motion components for a one-shot fade. Total stagger is capped so a
- * long list still settles inside ~320ms.
+ * long list still settles inside ~360ms.
  */
 export function staggerStyle(index: number, cap = 8): CSSProperties {
   return { "--i": Math.min(index, cap) } as CSSProperties;

@@ -22,6 +22,7 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import PwaUpdatePrompt from "@/components/molecules/pwa-update-prompt";
 import SupportPrompt from "@/components/molecules/support-prompt";
 import RouteFallback from "@/components/molecules/route-fallback";
+import NotFoundPage from "@/pages/not-found";
 import { APP_PATHS } from "@/constants/path-config";
 import { isRouteWarm, preloadRoute, ROUTE_CHUNKS } from "@/lib/route-chunks";
 
@@ -114,7 +115,7 @@ function App() {
               `calc(100vh - 100px)` the shell used to carry — that number never
               matched the real header + footer heights, which is where the strip
               of dead space under the footer came from. */}
-          <div className="flex min-h-dvh flex-col">
+          <div className="flex min-h-dvh flex-col pb-[var(--tabbar-h)]">
             <Header />
 
             <main className="flex-1">
@@ -175,6 +176,7 @@ function App() {
                       path={APP_PATHS.SUPPORTERS}
                       element={<SupportersPage />}
                     />
+                    <Route path="*" element={<NotFoundPage />} />
                   </Routes>
                 </RouteBoundary>
               </RouteTransition>

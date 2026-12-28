@@ -16,7 +16,6 @@
 import { JokesIcon } from "@/components/atoms/icons/dimensional";
 import { JokeSkeleton } from "@/components/atoms/skeletons";
 import ErrorComponent from "@/components/molecules/error-comonent";
-import PageMark from "@/components/molecules/page-mark";
 import {
   Breadcrumbs,
   PageShell,
@@ -93,10 +92,6 @@ export default function JokesPage() {
           </div>
         </div>
       )}
-
-      <PageMark>
-        <JokesIcon className="h-24 w-24" />
-      </PageMark>
     </PageShell>
   );
 }

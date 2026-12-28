@@ -2,6 +2,7 @@
  * and keeps up while it is on screen. The "+N" is always a real difference
  * between two answers from the analytics API, never a simulated tick. */
 
+import { MessengerMark } from "@/components/atoms/icons/brand-marks";
 import {
   ARCHIVE_FACTS,
   PHYSICS_1_SNAPSHOT,
@@ -12,27 +13,36 @@ import {
   useRequestTotals,
 } from "@/hooks/networking/content/request-totals";
 import { cn } from "@/lib/utils";
-import { useEffect, useRef, useState } from "react";
+import { Layers, MonitorSmartphone } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import RollingNumber from "./rolling-number";
 
 type Source = "all" | "app" | "bot";
 
-const SOURCES: ReadonlyArray<{ id: Source; label: string; caption: string }> = [
+const SOURCES: ReadonlyArray<{
+  id: Source;
+  label: string;
+  icon: ReactNode;
+  caption: string;
+}> = [
   {
     id: "all",
     label: "Everything",
+    icon: <Layers className="h-4 w-4" aria-hidden="true" />,
     caption:
       "requests answered on web, app and Messenger since June 2024, and still counting",
   },
   {
     id: "app",
     label: "Web and app",
+    icon: <MonitorSmartphone className="h-4 w-4" aria-hidden="true" />,
     caption: "requests answered on the website and the app since June 2024",
   },
   {
     id: "bot",
     label: "Messenger",
+    icon: <MessengerMark className="h-4 w-4" />,
     caption: "requests answered on Messenger since June 2024, where it all began",
   },
 ];
@@ -110,14 +120,14 @@ export default function RequestStats() {
         role="group"
         aria-label="Show requests from"
       >
-        {SOURCES.map(({ id, label }) => (
+        {SOURCES.map(({ id, label, icon }) => (
           <button
             key={id}
             type="button"
             aria-pressed={id === source}
             onClick={() => setSource(id)}
             className={cn(
-              "h-11 whitespace-nowrap rounded-control border text-sm font-medium",
+              "inline-flex h-11 items-center justify-center gap-xs whitespace-nowrap max-[359px]:[&_svg]:hidden rounded-control border text-sm font-medium",
               "transition-[background-color,border-color,color,transform] duration-short ease-out",
               "active:translate-y-px active:duration-micro",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal",
@@ -126,6 +136,7 @@ export default function RequestStats() {
                 : "border-rule bg-paper-2 text-ink-2 hover:border-rule-2 hover:bg-paper-3"
             )}
           >
+            {icon}
             {label}
           </button>
         ))}

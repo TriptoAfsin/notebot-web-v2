@@ -9,7 +9,10 @@
  */
 
 import BrandLogo from "@/components/atoms/brand-logo";
-import IconLinkButton from "@/components/atoms/buttons/icon-link-button";
+import IconLinkButton, {
+  IconLinkBanner,
+} from "@/components/atoms/buttons/icon-link-button";
+import PinnedStrip from "@/components/molecules/pinned-strip";
 import { APP_CONFIG } from "@/constants/app-config";
 import {
   LAUNCHER_ITEMS,
@@ -21,6 +24,7 @@ import { noteLevelQuery } from "@/hooks/networking/content/note-level-details";
 import { syllabusRootQuery } from "@/hooks/networking/content/syllabus";
 import { staggerStyle } from "@/lib/motion";
 import { preloadRoutesWhenIdle } from "@/lib/route-chunks";
+import { cn } from "@/lib/utils";
 import { useEffect } from "react";
 
 /* Hovering a tile warms the page behind it, so the first browse screen usually
@@ -30,7 +34,6 @@ const PREFETCH = {
   "lab-reports": labLevelQuery(1),
   syllabus: syllabusRootQuery(),
 } as const;
-
 
 function itemsIn(section: LauncherSection) {
   return LAUNCHER_ITEMS.filter(item => item.section === section);
@@ -51,35 +54,50 @@ export default function FrontPage() {
   useEffect(() => preloadRoutesWhenIdle(INTERNAL_TILE_PATHS), []);
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-md pb-2xl pt-xl md:px-lg">
+    <div className="mx-auto w-full max-w-5xl px-md pt-md md:px-lg md:pb-2xl md:pt-xl">
       <div className="flex flex-col items-center">
-        <BrandLogo className="h-24 w-24" width={96} height={96} />
-        <h1 className="mt-sm font-display text-xl font-bold tracking-tight">
+        <BrandLogo className="h-16 w-16 md:h-24 md:w-24" width={96} height={96} />
+        <h1 className="mt-2xs font-display text-xl md:mt-sm font-bold tracking-tight">
           {APP_CONFIG.name}
         </h1>
       </div>
+
+      <PinnedStrip />
 
       {LAUNCHER_SECTIONS.map(section => {
         const items = itemsIn(section.id);
         if (items.length === 0) return null;
 
         return (
-          <section key={section.id} className="mt-xl">
+          <section key={section.id} className="mt-lg md:mt-xl">
             {/* hairline rule carries the section break; the label rides on it */}
-            <div className="mb-md flex items-center gap-sm">
+            <div className="mb-sm flex items-center gap-sm md:mb-md">
               <h2 className="label-mono">{section.label}</h2>
               <span aria-hidden="true" className="h-px flex-1 bg-rule" />
             </div>
 
-            <div className="grid grid-cols-3 gap-md md:grid-cols-4 lg:grid-cols-6">
+            <div className="grid grid-cols-3 gap-sm md:gap-md md:grid-cols-4 lg:grid-cols-6">
               {items.map(item => {
                 const index = revealIndex++;
+                // Seventh of three columns: on a phone it gets its own row.
+                const isWide = item.id === "submit";
                 return (
                   <div
                     key={item.id}
-                    className="reveal min-w-0"
+                    className={cn("reveal min-w-0", isWide && "max-md:col-span-3")}
                     style={staggerStyle(index)}
                   >
+                    {isWide ? (
+                      <div className="md:hidden">
+                        <IconLinkBanner
+                          path={item.href}
+                          label={item.title}
+                          hint={item.hint}
+                          icon={<item.Icon />}
+                        />
+                      </div>
+                    ) : null}
+                    <div className={cn(isWide && "max-md:hidden")}>
                     <IconLinkButton
                       path={item.href}
                       label={item.title}
@@ -89,6 +107,7 @@ export default function FrontPage() {
                       // left after the label, so labels can't be cropped
                       icon={<item.Icon />}
                     />
+                    </div>
                   </div>
                 );
               })}

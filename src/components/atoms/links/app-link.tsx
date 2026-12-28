@@ -1,3 +1,4 @@
+import { startFlight } from "@/lib/icon-flight";
 import { preloadRoute } from "@/lib/route-chunks";
 import { cn } from "@/lib/utils";
 import { STALE_TIME } from "@/lib/query-keys";
@@ -23,10 +24,12 @@ type AppLinkProps = {
    */
   prefetch?: PrefetchTarget;
   "aria-label"?: string;
+  "aria-current"?: "page";
+  onClick?: () => void;
 };
 
 const AppLink = forwardRef<HTMLAnchorElement, AppLinkProps>(function AppLink(
-  { to, children, className, external = false, prefetch, ...rest },
+  { to, children, className, external = false, prefetch, onClick, ...rest },
   ref
 ) {
   const queryClient = useQueryClient();
@@ -58,6 +61,7 @@ const AppLink = forwardRef<HTMLAnchorElement, AppLinkProps>(function AppLink(
         href={to}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={onClick}
         className={cn("block", className)}
         {...rest}
       >
@@ -70,9 +74,10 @@ const AppLink = forwardRef<HTMLAnchorElement, AppLinkProps>(function AppLink(
     <Link
       ref={ref}
       to={to}
-      // Hands the navigation to the browser's View Transitions API where it
-      // exists; RouteTransition covers the fallback path.
-      viewTransition
+      onClick={event => {
+        startFlight(event.currentTarget, to);
+        onClick?.();
+      }}
       className={cn("block", className)}
       // Unconditional now: the chunk preload applies to every internal link,
       // not just the ones that were given a query to warm.

@@ -121,8 +121,8 @@ export function Glyph({
           x2="0.6"
           y2="0.95"
         >
-          <stop offset="0" stopColor={GLOSS} stopOpacity="0.5" />
-          <stop offset="0.55" stopColor={GLOSS} stopOpacity="0.08" />
+          <stop offset="0" stopColor={GLOSS} stopOpacity="0.3" />
+          <stop offset="0.55" stopColor={GLOSS} stopOpacity="0.05" />
           <stop offset="1" stopColor={GLOSS} stopOpacity="0" />
         </linearGradient>
 

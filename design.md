@@ -111,11 +111,13 @@ page**.
 --dur-long     420ms   route change, sheet, accordion
 ```
 
-- **Reveal pattern:** one orchestrated entrance per route — fade + 8 px rise,
-  staggered by DOM index at 40 ms, capped at 320 ms total. Never re-fires on scroll.
-- **Route transition:** the View Transitions API where the browser supports it
-  (react-router 7 `viewTransition`), with a Framer Motion crossfade fallback.
-  Exit is 75 % of enter.
+- **Reveal pattern:** one orchestrated entrance per route — a fade, staggered by DOM
+  index at 18 ms, settled inside 360 ms. Never re-fires on scroll.
+- **Route transition:** the new page shows at once and slides 16 px from the way you
+  went (260 ms). A tapped launcher icon travels into the page title (360 ms). No exit
+  animation, nothing blocks a tap. New pages open at the top; Back restores the place.
+- **Press:** everything tappable scales to 0.94–0.98 in 50 ms and springs back in
+  220 ms. This is press only; hover still never scales.
 - **Reduced-motion fallback:** all spatial motion collapses to a ≤ 150 ms opacity
   crossfade. Skeletons and spinners keep running, just slower.
 - Animate `transform` and `opacity` only. `transition-all` is banned.
@@ -139,16 +141,12 @@ page**.
 
 **One library per role. Three roles, no mixing.**
 
-1. **Dimensional set** (`src/components/atoms/icons/dimensional/`) — modern 3D
-   isometric SVG, authored in code (Tier-B), not sourced and not sketchy. Each
-   glyph is built from **solid geometric planes on a fixed 30° isometric
-   projection** over a 48×48 grid: a lit top face, a shaded side face, a recessed
-   front face, and a crisp 1px edge highlight where planes meet. Every face is
-   filled from a two-stop token gradient — no hand-drawn strokes, no wobble, no
-   outline-icon look. Colours come entirely from `--icon-face-top` /
-   `--icon-face-side` / `--icon-face-front`, so the whole set re-lights itself in
-   dark mode. Used for the ten home-launcher tiles and the level/section marks.
-   Replaces the old PNGs (and the 1.1 MB `tex-gpt.png`).
+1. **Dimensional set** (`src/components/atoms/icons/dimensional/`): authored 3D SVG on
+   a 64 grid. Each glyph has its own recognisable silhouette, a darker extrusion under
+   it, a two-stop body lit from the upper left, white paper details and a gloss. One
+   hue per glyph, plain objects, no faces or props. Lightness and chroma are tokens. Used for the launcher, level and section marks,
+   and folder and file rows. The NoteBot and Tex-GPT logos are brand artwork: never
+   redraw them.
 2. **Lucide** (`lucide-react`) — every functional UI icon: chevrons, external-link,
    search, refresh, alerts, empty states, send, download. 1.5 stroke, 20 px default.
 3. **Morphicons** — exactly two morphing toggles: theme (sun ⇄ moon) and the nav
@@ -206,6 +204,23 @@ app** — this redesign replaces the visual and interaction layer only.
   sheet. A plain "About" text link sits before the pill at every width.
 - **Footer — Ft2 inline single line.** Hairline rule above, one row: copyright,
   author credit, solidarity line. No columns, no social row.
+- **Phone tab bar** (`atoms/layout/tab-bar.tsx`, below 768 px only): Home, Notes,
+  Search, Tex-GPT, Menu. The header drops its search and menu there. Anything pinned to
+  the bottom edge sits on `--tabbar-h`, which is 0 on wide screens and while typing.
+- **Pins** (`lib/pins.ts`, `molecules/pinned-strip.tsx`): students choose what goes on
+  Home; nothing is added for them, and there is no "recent" list. One sideways row with
+  arrows, so it never makes Home longer than one row. Stored on the device.
+  The section folds away (remembered). Unpinning shrinks the card out in 160 ms, the
+  rest slide over in 320 ms, and a toast offers Undo.
+- **Error screens** (`molecules/status-screen.tsx`): the NoteBot logo with a badge icon,
+  what happened, what to do, one primary action. Moods: lost (404), offline, broken,
+  updating. Never a bare message, and never a skeleton while offline.
+- **Check for updates** is the last row of the nav sheet: newer app and fresh content.
+- **Tex-GPT at work** (`molecules/thinking-row.tsx`): three weaving threads, a
+  shimmering label and the real seconds. No invented stages. Answers are swept in
+  block by block, settled inside a second. Stop returns the question to the box.
+- **Rows** wrap long names, never cut them. Folder icon: opens a page. File icon: opens
+  a new tab.
 - **Support card** (`molecules/support-card.tsx`): the one ask that comes to the
   student. Night blue and amber in both modes. Only after the first opened item or
   five Tex-GPT answers, never on arrival, never with the update notice. Closing it

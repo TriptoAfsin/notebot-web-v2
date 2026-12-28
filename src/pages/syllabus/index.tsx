@@ -9,7 +9,6 @@ import { FolderIcon, SyllabusIcon, ICON_HUE } from "@/components/atoms/icons/dim
 import { IndexGridSkeleton } from "@/components/atoms/skeletons";
 import EmptyState from "@/components/molecules/empty-state";
 import ErrorComponent from "@/components/molecules/error-comonent";
-import PageMark from "@/components/molecules/page-mark";
 import {
   Breadcrumbs,
   IndexGrid,
@@ -71,10 +70,6 @@ export default function SyllabusPage() {
           hint="Check back once the department uploads this term's syllabus."
         />
       )}
-
-      <PageMark>
-        <SyllabusIcon className="h-24 w-24" />
-      </PageMark>
     </PageShell>
   );
 }

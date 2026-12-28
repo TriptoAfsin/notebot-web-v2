@@ -4,7 +4,7 @@
  *
  * Every icon follows the same build so the set reads as one family:
  *   1. a contact shadow (from <Glyph>), so it sits on the tile
- *   2. an extruded depth layer — the same silhouette, offset +3y, in `bodyDark`
+ *   2. an extruded depth layer — the same silhouette, offset +2y, in `bodyDark`
  *   3. the body, on a two-stop gradient lit from the upper left
  *   4. white `paper` details, which stay light in both themes
  *   5. a `sheen` pass re-using the body's own path, for the gloss
@@ -30,8 +30,7 @@ export const ICON_HUE = {
   folder: 252,
 } as const;
 
-/* -- Notes ---------------------------------------------------------------
- * A fanned stack of notebooks with a ruled page showing. */
+/* -- Notes: a bound notebook on top of another. */
 export function NotesIcon(props: GlyphProps) {
   return (
     <Glyph
@@ -39,27 +38,21 @@ export function NotesIcon(props: GlyphProps) {
       hue={ICON_HUE.notes}
       paint={(f: Fills) => (
         <>
-          <g transform="rotate(-11 32 34)">
-            <rect x="18" y="11" width="29" height="39" rx="5" fill={f.bodyLight} />
-          </g>
-          <g transform="rotate(-5.5 32 34)">
-            <rect x="16" y="11" width="32" height="40" rx="5.5" fill={f.bodyDeep} />
-          </g>
-          <rect x="14" y="15" width="36" height="40" rx="6.5" fill={f.bodyDark} />
-          <rect x="14" y="12" width="36" height="40" rx="6.5" fill={f.body} />
-          <rect x="19.5" y="18" width="25" height="27" rx="3.5" fill={f.paper} />
-          <rect x="23" y="24" width="18" height="3" rx="1.5" fill={f.bodyDeep} />
-          <rect x="23" y="30" width="12.5" height="3" rx="1.5" fill={f.paperShade} />
-          <rect x="23" y="36" width="15.5" height="3" rx="1.5" fill={f.paperShade} />
-          <rect x="14" y="12" width="36" height="40" rx="6.5" fill={f.sheen} />
+          <rect x="17" y="7" width="35" height="44" rx="6" fill={f.bodyLight} />
+          <rect x="11" y="13" width="36" height="44" rx="6" fill={f.bodyDark} />
+          <rect x="11" y="11" width="36" height="44" rx="6" fill={f.body} />
+          <path d="M19 11h-2a6 6 0 00-6 6v32a6 6 0 006 6h2z" fill={f.bodyDeep} />
+          <rect x="11" y="11" width="36" height="44" rx="6" fill={f.sheen} />
+          <rect x="24.5" y="19" width="17" height="3" rx="1.5" fill={f.paper} />
+          <rect x="24.5" y="26" width="17" height="3" rx="1.5" fill={f.paper} />
+          <rect x="24.5" y="33" width="10" height="3" rx="1.5" fill={f.paper} />
         </>
       )}
     />
   );
 }
 
-/* -- Lab Reports --------------------------------------------------------
- * A clipboard: metal clip, ruled page, and a completed check. */
+/* -- Lab Reports: a clipboard, checked off. */
 export function LabReportsIcon(props: GlyphProps) {
   return (
     <Glyph
@@ -67,30 +60,26 @@ export function LabReportsIcon(props: GlyphProps) {
       hue={ICON_HUE.labs}
       paint={(f: Fills) => (
         <>
-          <rect x="13" y="15" width="38" height="41" rx="7" fill={f.bodyDark} />
-          <rect x="13" y="12" width="38" height="41" rx="7" fill={f.body} />
-          <rect x="19" y="19" width="26" height="28" rx="4" fill={f.paper} />
-          <rect x="23" y="25" width="18" height="2.8" rx="1.4" fill={f.paperShade} />
-          <rect x="23" y="30.5" width="12" height="2.8" rx="1.4" fill={f.paperShade} />
+          <rect x="11" y="12" width="42" height="45" rx="7" fill={f.bodyDark} />
+          <rect x="11" y="10" width="42" height="45" rx="7" fill={f.body} />
+          <rect x="11" y="10" width="42" height="45" rx="7" fill={f.sheen} />
+          <rect x="17" y="17" width="30" height="32" rx="3" fill={f.paper} />
+          <rect x="22.5" y="6" width="19" height="10" rx="3.5" fill={f.bodyDeep} />
           <path
-            d="M24 39.5l4.3 4.3L38 34.5"
+            d="M24.5 34l5.2 5.2L40 28.5"
             fill="none"
             stroke={f.bodyDeep}
             strokeWidth="3.6"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <rect x="25.5" y="6" width="13" height="9.5" rx="3.5" fill={f.bodyDeep} />
-          <rect x="28.5" y="3" width="7" height="6.5" rx="3.25" fill={f.bodyLight} />
-          <rect x="13" y="12" width="38" height="41" rx="7" fill={f.sheen} />
         </>
       )}
     />
   );
 }
 
-/* -- Q-Bank -------------------------------------------------------------
- * A shuffled deck of question cards. */
+/* -- Q-Bank: a neat deck of question cards. */
 export function QBankIcon(props: GlyphProps) {
   return (
     <Glyph
@@ -98,32 +87,28 @@ export function QBankIcon(props: GlyphProps) {
       hue={ICON_HUE.qbank}
       paint={(f: Fills) => (
         <>
-          <g transform="rotate(12 32 34)">
-            <rect x="20" y="12" width="27" height="37" rx="6" fill={f.bodyLight} />
-          </g>
-          <g transform="rotate(6 32 34)">
-            <rect x="17.5" y="12" width="30" height="38" rx="6" fill={f.bodyDeep} />
-          </g>
-          <rect x="14.5" y="17" width="34" height="38" rx="7" fill={f.bodyDark} />
-          <rect x="14.5" y="14" width="34" height="38" rx="7" fill={f.body} />
+          <rect x="21" y="6" width="32" height="42" rx="6" fill={f.bodyLight} />
+          <rect x="16" y="9.5" width="33" height="43" rx="6" fill={f.bodyDeep} />
+          <rect x="11" y="15" width="34" height="42" rx="6" fill={f.bodyDark} />
+          <rect x="11" y="13" width="34" height="42" rx="6" fill={f.body} />
+          <rect x="11" y="13" width="34" height="42" rx="6" fill={f.sheen} />
           <path
-            d="M26.2 27.4a5.6 5.6 0 118.3 4.9c-1.9 1.3-2.6 2.3-2.6 4"
+            d="M22.6 28.4a5.4 5.4 0 118.1 4.7c-1.9 1.1-2.7 2.2-2.7 4"
             fill="none"
             stroke={f.paper}
-            strokeWidth="4.4"
+            strokeWidth="3.6"
             strokeLinecap="round"
           />
-          <circle cx="31.9" cy="43" r="2.8" fill={f.paper} />
-          <rect x="14.5" y="14" width="34" height="38" rx="7" fill={f.sheen} />
+          <circle cx="28" cy="43.4" r="2.4" fill={f.paper} />
         </>
       )}
     />
   );
 }
 
-/* -- Syllabus -----------------------------------------------------------
- * An open book with a ribbon marker. */
-const BOOK_RIGHT = "M58 20q0-4.2-4.4-3.1L33 22.3v32.5l20.6-5Q58 48.6 58 44.4z";
+/* -- Syllabus: an open book. */
+const BOOK_COVER =
+  "M5 15.5A4.5 4.5 0 019.5 11H25c3.5 0 6 1.5 7 4 1-2.5 3.5-4 7-4h15.5a4.5 4.5 0 014.5 4.5V48a4.5 4.5 0 01-4.5 4.5H39c-3.5 0-6 .8-7 2.5-1-1.7-3.5-2.5-7-2.5H9.5A4.5 4.5 0 015 48z";
 
 export function SyllabusIcon(props: GlyphProps) {
   return (
@@ -132,45 +117,24 @@ export function SyllabusIcon(props: GlyphProps) {
       hue={ICON_HUE.syllabus}
       paint={(f: Fills) => (
         <>
-          {/* covers */}
-          <path
-            d="M6 20q0-4.2 4.4-3.1L31 22.3v32.5l-20.6-5Q6 48.6 6 44.4z"
-            fill={f.bodyDeep}
-          />
-          <path d={BOOK_RIGHT} fill={f.body} />
-          {/* leaves */}
-          <path d="M10.8 22.6L30 27.2v24.4l-19.2-4.6z" fill={f.paperShade} />
-          <path d="M53.2 22.6L34 27.2v24.4l19.2-4.6z" fill={f.paper} />
-          <rect
-            x="37"
-            y="31"
-            width="13"
-            height="2.6"
-            rx="1.3"
-            fill={f.paperShade}
-            transform="rotate(-6 37 31)"
-          />
-          <rect
-            x="37"
-            y="37"
-            width="9.5"
-            height="2.6"
-            rx="1.3"
-            fill={f.paperShade}
-            transform="rotate(-6 37 37)"
-          />
-          {/* spine + ribbon */}
-          <rect x="30.4" y="21.5" width="3.2" height="33.5" rx="1.6" fill={f.bodyDark} />
-          <path d="M44.5 24.2v14l-3.4-3-3.4 3v-14z" fill={f.bodyLight} />
-          <path d={BOOK_RIGHT} fill={f.sheen} />
+          <g transform="translate(0 2)">
+            <path d={BOOK_COVER} fill={f.bodyDark} />
+          </g>
+          <path d={BOOK_COVER} fill={f.body} />
+          <path d={BOOK_COVER} fill={f.sheen} />
+          <path d="M31 18C28 14.5 22 13 10 13v32.5c11 0 17 1.3 21 4.3z" fill={f.paperShade} />
+          <path d="M33 18C36 14.5 42 13 54 13v32.5c-11 0-17 1.3-21 4.3z" fill={f.paper} />
+          <g fill="none" stroke={f.bodyDeep} strokeWidth="2.6" strokeLinecap="round">
+            <path d="M15.5 22c3.8.2 7 .8 10 1.9M15.5 29c3.8.2 7 .8 10 1.9M15.5 36c2.3.1 4.3.4 6 .8" />
+            <path d="M48.5 22c-3.8.2-7 .8-10 1.9M48.5 29c-3.8.2-7 .8-10 1.9M48.5 36c-2.3.1-4.3.4-6 .8" />
+          </g>
         </>
       )}
     />
   );
 }
 
-/* -- Results ------------------------------------------------------------
- * A results card with three ascending bars. */
+/* -- Results: a results sheet with its chart. */
 export function ResultsIcon(props: GlyphProps) {
   return (
     <Glyph
@@ -178,23 +142,22 @@ export function ResultsIcon(props: GlyphProps) {
       hue={ICON_HUE.results}
       paint={(f: Fills) => (
         <>
-          <rect x="8" y="15" width="48" height="39" rx="9" fill={f.bodyDark} />
-          <rect x="8" y="12" width="48" height="39" rx="9" fill={f.body} />
-          <rect x="14" y="18" width="36" height="27" rx="5" fill={f.paper} />
-          <rect x="19.5" y="31" width="6" height="9" rx="3" fill={f.bodyDark} />
-          <rect x="29" y="26" width="6" height="14" rx="3" fill={f.bodyDeep} />
-          <rect x="38.5" y="21.5" width="6" height="18.5" rx="3" fill={f.body} />
-          <rect x="8" y="12" width="48" height="39" rx="9" fill={f.sheen} />
+          <rect x="7" y="12" width="50" height="43" rx="7" fill={f.bodyDark} />
+          <rect x="7" y="10" width="50" height="43" rx="7" fill={f.body} />
+          <rect x="7" y="10" width="50" height="43" rx="7" fill={f.sheen} />
+          <rect x="13" y="16" width="38" height="31" rx="3" fill={f.paper} />
+          <rect x="19" y="32" width="6" height="9.5" rx="1.5" fill={f.bodyLight} />
+          <rect x="29" y="27" width="6" height="14.5" rx="1.5" fill={f.body} />
+          <rect x="39" y="21.5" width="6" height="20" rx="1.5" fill={f.bodyDeep} />
         </>
       )}
     />
   );
 }
 
-/* -- Submit Notes -------------------------------------------------------
- * A page dropping into an inbox tray. */
-const TRAY_FRONT =
-  "M11 37h10.6a3 3 0 012.9 2.2 8 8 0 0015.2 0 3 3 0 012.9-2.2H53v9a8 8 0 01-8 8H19a8 8 0 01-8-8z";
+/* -- Submit Notes: a page, and the upload it is for. */
+const SHEET =
+  "M11 13a6 6 0 016-6h17l13 13v29a6 6 0 01-6 6H17a6 6 0 01-6-6z";
 
 export function SubmitIcon(props: GlyphProps) {
   return (
@@ -203,15 +166,22 @@ export function SubmitIcon(props: GlyphProps) {
       hue={ICON_HUE.submit}
       paint={(f: Fills) => (
         <>
-          <rect x="11" y="30" width="42" height="24" rx="8" fill={f.bodyDark} />
-          {/* the arrow sits BEHIND the tray front, so it reads as going in */}
-          <rect x="28.5" y="13" width="7" height="20" rx="3.5" fill={f.paper} />
+          <path d={SHEET} fill={f.bodyDark} transform="translate(0 2)" />
+          <path d={SHEET} fill={f.body} />
+          <path d={SHEET} fill={f.sheen} />
+          <path d="M34 7v8a5 5 0 005 5h8z" fill={f.bodyLight} />
+          <rect x="18" y="26" width="19" height="3" rx="1.5" fill={f.paper} />
+          <rect x="18" y="33" width="13" height="3" rx="1.5" fill={f.paper} />
+          <circle cx="44" cy="45" r="13.5" fill={f.paper} />
+          <circle cx="44" cy="45" r="11" fill={f.bodyDeep} />
           <path
-            d="M32 4l11.2 13.2a2.3 2.3 0 01-1.8 3.8H22.6a2.3 2.3 0 01-1.8-3.8z"
-            fill={f.paper}
+            d="M44 50.5V40M39.3 44.3L44 39.6l4.7 4.7"
+            fill="none"
+            stroke={f.paper}
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
-          <path d={TRAY_FRONT} fill={f.body} />
-          <path d={TRAY_FRONT} fill={f.sheen} />
         </>
       )}
     />
@@ -227,7 +197,7 @@ export function PhoneBookIcon(props: GlyphProps) {
       hue={ICON_HUE.phoneBook}
       paint={(f: Fills) => (
         <>
-          <rect x="16" y="10" width="32" height="47" rx="9" fill={f.bodyDark} />
+          <rect x="16" y="9" width="32" height="47" rx="9" fill={f.bodyDark} />
           <rect x="16" y="7" width="32" height="47" rx="9" fill={f.body} />
           {/* screen */}
           <rect x="20.5" y="14" width="23" height="30" rx="4" fill={f.paper} />
@@ -255,7 +225,7 @@ export function ConverterIcon(props: GlyphProps) {
       hue={ICON_HUE.converter}
       paint={(f: Fills) => (
         <>
-          <rect x="13" y="10" width="38" height="47" rx="8" fill={f.bodyDark} />
+          <rect x="13" y="9" width="38" height="47" rx="8" fill={f.bodyDark} />
           <rect x="13" y="7" width="38" height="47" rx="8" fill={f.body} />
           {/* display */}
           <rect x="18" y="12" width="28" height="11" rx="3.5" fill={f.paper} />
@@ -289,7 +259,7 @@ export function JokesIcon(props: GlyphProps) {
       hue={ICON_HUE.jokes}
       paint={(f: Fills) => (
         <>
-          <g transform="translate(0 3)">
+          <g transform="translate(0 2)">
             <path d={BUBBLE} fill={f.bodyDark} />
           </g>
           <path d={BUBBLE} fill={f.body} />
@@ -412,7 +382,8 @@ export function LevelIcon({
 }
 
 /* -- Folder -------------------------------------------------------------
- * Generic container mark for subject / topic index rows. */
+ * Opens another page of the app. A sheet shows above the pocket, so it reads as
+ * full rather than as a blue block. */
 export function FolderIcon({
   hue = ICON_HUE.folder,
   ...props
@@ -424,12 +395,49 @@ export function FolderIcon({
       paint={(f: Fills) => (
         <>
           <path
-            d="M8 19a6 6 0 016-6h10.5a4 4 0 013 1.4l3.2 3.6H50a6 6 0 016 6v4H8z"
+            d="M8 17a6 6 0 016-6h10.5a4 4 0 013 1.4l3.2 3.6H50a6 6 0 016 6v20H8z"
             fill={f.bodyDeep}
           />
-          <rect x="8" y="26" width="48" height="27" rx="7" fill={f.bodyDark} />
-          <rect x="8" y="23" width="48" height="27" rx="7" fill={f.body} />
-          <rect x="8" y="23" width="48" height="27" rx="7" fill={f.sheen} />
+          <rect x="13" y="19" width="38" height="24" rx="3.5" fill={f.paper} />
+          <rect x="18" y="22.4" width="17" height="2.4" rx="1.2" fill={f.paperShade} />
+          <rect x="8" y="29" width="48" height="24" rx="7" fill={f.bodyDark} />
+          <rect x="8" y="26.5" width="48" height="24" rx="7" fill={f.body} />
+          <rect x="8" y="26.5" width="48" height="24" rx="7" fill={f.sheen} />
+          <rect x="38" y="42" width="11" height="3" rx="1.5" fill={f.bodyLight} />
+        </>
+      )}
+    />
+  );
+}
+
+/* -- File ---------------------------------------------------------------
+ * Opens in a new tab. A page with a turned corner, in the folder's lighting. */
+export function FileIcon({
+  hue = ICON_HUE.folder,
+  ...props
+}: GlyphProps & { hue?: number }) {
+  return (
+    <Glyph
+      {...props}
+      hue={hue}
+      paint={(f: Fills) => (
+        <>
+          <path
+            d="M13 13a6 6 0 016-6h20l12 12v31a6 6 0 01-6 6H19a6 6 0 01-6-6z"
+            fill={f.bodyDark}
+          />
+          <path
+            d="M13 11a6 6 0 016-6h20l12 12v31a6 6 0 01-6 6H19a6 6 0 01-6-6z"
+            fill={f.body}
+          />
+          <path
+            d="M16 11.5a3.5 3.5 0 013.5-3.5H38l10 10v29.5a3.5 3.5 0 01-3.5 3.5h-25a3.5 3.5 0 01-3.5-3.5z"
+            fill={f.paper}
+          />
+          <path d="M38 8l10 10h-7a3 3 0 01-3-3z" fill={f.bodyLight} />
+          <rect x="22" y="24" width="20" height="3.6" rx="1.8" fill={f.body} />
+          <rect x="22" y="31.5" width="20" height="3.6" rx="1.8" fill={f.paperShade} />
+          <rect x="22" y="39" width="12" height="3.6" rx="1.8" fill={f.paperShade} />
         </>
       )}
     />

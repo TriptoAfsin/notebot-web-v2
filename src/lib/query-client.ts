@@ -15,6 +15,9 @@ export const queryClient = new QueryClient({
       // Most queries in this app are content trees. Volatile ones opt out.
       staleTime: STALE_TIME.content,
       gcTime: GC_TIME,
+      /* The default waits silently while offline, so an unsaved page showed its
+       * skeleton forever. Fail instead: the page then says it is offline. */
+      networkMode: "always",
       retry: shouldRetry,
       retryDelay: attempt => Math.min(1000 * 2 ** attempt, 8000),
       // Tab focus is not a signal that a syllabus changed.
@@ -24,6 +27,7 @@ export const queryClient = new QueryClient({
       refetchOnMount: false,
     },
     mutations: {
+      networkMode: "always",
       retry: false,
     },
   },

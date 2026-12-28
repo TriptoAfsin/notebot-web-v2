@@ -6,6 +6,8 @@
  * (`notebotRecover`, defined in index.html). Anything else gets a message. */
 
 import { Button } from "@/components/ui/button";
+import OfflinePage from "@/components/molecules/offline-page";
+import StatusScreen from "@/components/molecules/status-screen";
 import { Component, type ReactNode } from "react";
 
 declare global {
@@ -18,6 +20,8 @@ declare global {
 /** Chrome, Firefox and Safari word it differently; Vite adds the CSS one. */
 const MISSING_FILE =
   /dynamically imported module|importing a module script|unable to preload css|valid javascript mime type/i;
+
+const reload = () => window.location.reload();
 
 type Props = {
   children: ReactNode;
@@ -58,25 +62,31 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (status === "ok") return this.props.children;
     if (this.props.silent) return null;
 
+    if (status === "recovering") {
+      return (
+        <StatusScreen
+          fullPage
+          mood="updating"
+          title="Getting the latest version…"
+        />
+      );
+    }
+    if (!navigator.onLine) return <OfflinePage />;
     return (
-      <div
-        role="status"
-        className="mx-auto flex min-h-[50vh] max-w-md flex-col items-center justify-center gap-sm px-md text-center"
+      <StatusScreen
+        fullPage
+        mood="broken"
+        title="This page stopped working"
+        hint="It’s our fault, not yours. Reloading usually fixes it."
       >
-        {status === "recovering" ? (
-          <p className="text-ink-2">Getting the latest version…</p>
-        ) : (
-          <>
-            <h1 className="font-display text-xl font-bold text-foreground">
-              This page didn’t load
-            </h1>
-            <p className="text-ink-2">
-              Check your connection, then try again.
-            </p>
-            <Button onClick={() => window.location.reload()}>Try again</Button>
-          </>
-        )}
-      </div>
+        <Button size="lg" onClick={reload}>
+          Reload
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          {/* A full load, so nothing broken is carried over. */}
+          <a href="/">Go to Home</a>
+        </Button>
+      </StatusScreen>
     );
   }
 }

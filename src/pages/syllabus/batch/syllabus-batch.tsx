@@ -11,7 +11,6 @@ import { FolderIcon, ICON_HUE, SyllabusIcon } from "@/components/atoms/icons/dim
 import { IndexGridSkeleton } from "@/components/atoms/skeletons";
 import EmptyState from "@/components/molecules/empty-state";
 import ErrorComponent from "@/components/molecules/error-comonent";
-import PageMark from "@/components/molecules/page-mark";
 import {
   Breadcrumbs,
   IndexGrid,
@@ -91,10 +90,6 @@ export default function SyllabusBatch() {
           })}
         </IndexGrid>
       )}
-
-      <PageMark>
-        <SyllabusIcon className="h-24 w-24" />
-      </PageMark>
     </PageShell>
   );
 }

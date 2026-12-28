@@ -6,11 +6,10 @@
  */
 
 import NavigationLinkCard from "@/components/atoms/cards/navigation-link-card";
-import { SyllabusIcon } from "@/components/atoms/icons/dimensional";
+import { ICON_HUE, SyllabusIcon } from "@/components/atoms/icons/dimensional";
 import { IndexGridSkeleton } from "@/components/atoms/skeletons";
 import EmptyState from "@/components/molecules/empty-state";
 import ErrorComponent from "@/components/molecules/error-comonent";
-import PageMark from "@/components/molecules/page-mark";
 import {
   Breadcrumbs,
   IndexGrid,
@@ -74,15 +73,19 @@ export default function SyllabusDept() {
                 path={item.url ?? "#"}
                 isExternal={Boolean(item.url)}
                 icon={<SyllabusIcon className="h-8 w-8" />}
+                pin={
+                  item.url
+                    ? {
+                        detail: `Syllabus · Batch ${batch}`,
+                        hue: ICON_HUE.syllabus,
+                      }
+                    : undefined
+                }
               />
             </RevealItem>
           ))}
         </IndexGrid>
       )}
-
-      <PageMark>
-        <SyllabusIcon className="h-24 w-24" />
-      </PageMark>
     </PageShell>
   );
 }

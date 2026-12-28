@@ -12,12 +12,19 @@
  */
 
 import { Button } from "@/components/ui/button";
-import { applyPwaUpdate } from "@/lib/pwa-update";
+import { applyPwaUpdate, checkForUpdate, type UpdateCheck } from "@/lib/pwa-update";
 import { queryClient } from "@/lib/query-client";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, Loader2, RefreshCw, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
+
+const UPDATE_MESSAGE: Record<UpdateCheck, string> = {
+  ready: "An update is ready to install.",
+  current: "You are on the latest version.",
+  offline: "You are offline. Reconnect and try again.",
+  failed: "Couldn’t check just now. Try again in a moment.",
+};
 
 /** Must match `CACHE_KEY` in lib/query-client.ts. */
 const QUERY_CACHE_KEY = "notebot-query-cache";
@@ -88,14 +95,9 @@ export default function SettingsPage() {
   const [historyStatus, setHistoryStatus] = useState<Status>({ kind: "idle" });
   const [updateStatus, setUpdateStatus] = useState<Status>({ kind: "idle" });
 
-  const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
   const {
     needRefresh: [needRefresh],
-  } = useRegisterSW({
-    onRegisteredSW(_url, registration) {
-      registrationRef.current = registration ?? null;
-    },
-  });
+  } = useRegisterSW();
 
   const measure = () => {
     const raw = safeRead(QUERY_CACHE_KEY);
@@ -145,30 +147,8 @@ export default function SettingsPage() {
   const checkForUpdates = async () => {
     setUpdateStatus({ kind: "busy" });
 
-    if (!("serviceWorker" in navigator)) {
-      setUpdateStatus({ kind: "done", message: "This browser cannot install updates in the background." });
-      return;
-    }
-    if (!navigator.onLine) {
-      setUpdateStatus({ kind: "done", message: "You are offline — reconnect and try again." });
-      return;
-    }
-
-    try {
-      const registration =
-        registrationRef.current ?? (await navigator.serviceWorker.getRegistration()) ?? null;
-      await registration?.update();
-    } catch {
-      // update() rejects on a network hiccup; that is not an error worth showing
-    }
-
-    // `needRefresh` flips asynchronously once the new worker reaches "waiting", so give the
-    // registration a moment before reporting "up to date" — otherwise a real update reads as none.
-    await new Promise((r) => setTimeout(r, 1200));
-    setUpdateStatus({
-      kind: "done",
-      message: needRefresh ? "An update is ready to install." : "You are on the latest version.",
-    });
+    const result = await checkForUpdate();
+    setUpdateStatus({ kind: "done", message: UPDATE_MESSAGE[result] });
   };
 
   return (

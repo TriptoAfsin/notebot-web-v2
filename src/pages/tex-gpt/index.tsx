@@ -5,9 +5,9 @@
  *
  *  - Message rows are on the token surfaces, with a real avatar column and the
  *    references folded into a disclosure instead of an ad-hoc toggle.
- *  - The pending row shows a staged label plus a caret where the answer will be
- *    written, rather than a generic spinner.
- *  - Answers reveal block by block (`.ai-answer`, ~460ms regardless of length)
+ *  - The pending row weaves threads and counts the seconds; Stop hands the
+ *    question back.
+ *  - Answers are swept in block by block (`.ai-answer`, under 1s at any length)
  *    instead of appearing in one jump. Not a per-character typewriter: that
  *    makes long answers slow to read for no benefit.
  *  - `alert()` calls are replaced by the toast system that was already here.
@@ -55,6 +55,7 @@ import {
   Plus,
   RotateCcw,
   Send,
+  Square,
   TriangleAlert,
 } from "lucide-react";
 import {
@@ -118,7 +119,6 @@ export default function TexGptPage() {
 
   const {
     mutate: performSearch,
-    loading: isSearching,
     data: searchResult,
     error,
     isSuccess,
@@ -323,6 +323,18 @@ export default function TexGptPage() {
     if (!lastUserMessage) return;
     setIsWaitingForResponse(true);
     performSearch(lastUserMessage.content);
+  };
+
+  /** Drops the wait and puts the question back in the box to edit. */
+  const handleStop = () => {
+    reset();
+    setIsWaitingForResponse(false);
+    const last = messages[messages.length - 1];
+    if (last?.type !== "user") return;
+    setCurrentQuery(last.content);
+    setMessages(messages.slice(0, -1));
+    // The save effect skips empty chats, so this one has to be removed here.
+    if (messages.length === 1) history.remove(conversationId);
   };
 
   const toggleReferences = (messageId: string) => {
@@ -540,7 +552,7 @@ export default function TexGptPage() {
                       <Markdown
                         className={cn(
                           // block-by-block reveal, length-independent
-                          "ai-answer prose prose-sm dark:prose-invert",
+                          "ai-answer",
                           // measure capped at a readable 70ch — chat bubbles
                           // conventionally run wider, but prose past ~75ch
                           // loses the eye on the return sweep
@@ -622,7 +634,7 @@ export default function TexGptPage() {
 
             {/* --- Pending row --------------------------------------------- */}
             {isWaitingForResponse ? (
-              <ThinkingRow isRetrieving={isSearching} />
+              <ThinkingRow />
             ) : null}
 
             <Box ref={messagesEndRef} />
@@ -646,7 +658,7 @@ export default function TexGptPage() {
       </div>
 
       {/* --- Composer ------------------------------------------------------ */}
-      <div className="sticky bottom-0 shrink-0 border-t border-rule bg-paper/90 backdrop-blur-md">
+      <div className="sticky bottom-[var(--tabbar-h)] shrink-0 border-t border-rule bg-paper/90 backdrop-blur-md">
         <div
           className="mx-auto max-w-3xl px-md py-md md:px-lg"
           // the composer is the bottom-most control in the installed PWA, so it
@@ -682,6 +694,17 @@ export default function TexGptPage() {
               disabled={isWaitingForResponse || remainingMessages <= 0}
             />
             <PromptInputActions className="justify-end pr-1">
+              {isWaitingForResponse ? (
+                <Button
+                  size="icon"
+                  variant="outline"
+                  onClick={handleStop}
+                  aria-label="Stop"
+                  title="Stop"
+                >
+                  <Square className="fill-current" aria-hidden="true" />
+                </Button>
+              ) : (
               <PromptInputAction tooltip="Send · Enter">
                 <Button
                   size="icon"
@@ -692,6 +715,7 @@ export default function TexGptPage() {
                   <Send aria-hidden="true" />
                 </Button>
               </PromptInputAction>
+              )}
             </PromptInputActions>
           </PromptInput>
 

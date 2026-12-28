@@ -12,7 +12,6 @@ import {
   LevelIcon,
   QBankIcon,
 } from "@/components/atoms/icons/dimensional";
-import PageMark from "@/components/molecules/page-mark";
 import {
   Breadcrumbs,
   IndexGrid,
@@ -47,6 +46,7 @@ export default function QBankPage() {
               path={folder.href}
               url={folder.href}
               isExternal
+              pin={{ detail: "Question bank", hue: ICON_HUE.qbank }}
               icon={
                 folder.count ? (
                   <LevelIcon
@@ -62,10 +62,6 @@ export default function QBankPage() {
           </RevealItem>
         ))}
       </IndexGrid>
-
-      <PageMark>
-        <QBankIcon className="h-24 w-24" />
-      </PageMark>
     </PageShell>
   );
 }

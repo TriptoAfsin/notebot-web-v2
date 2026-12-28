@@ -162,7 +162,7 @@ export function ToastContainer({ toasts, onClose }: ToastContainerProps) {
       className={cn(
         // fixed + pointer-events-none so the stack never intercepts clicks or
         // pushes page content around
-        "pointer-events-none fixed bottom-4 right-4 z-toast flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-xs",
+        "pointer-events-none fixed bottom-[calc(1rem+var(--tabbar-h))] right-4 z-toast flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-xs",
         "sm:bottom-auto sm:top-20"
       )}
     >

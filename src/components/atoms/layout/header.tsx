@@ -11,9 +11,11 @@ import HeaderLinkMobile from "@/components/atoms/header-link-mobile";
 import { GithubMark, PatreonMark } from "@/components/atoms/icons/brand-marks";
 import MenuMorph from "@/components/atoms/icons/morph/menu-morph";
 import ThemeMorph from "@/components/atoms/icons/morph/theme-morph";
+import TabBar from "@/components/atoms/layout/tab-bar";
 import CommandPalette, {
   useCommandPalette,
 } from "@/components/molecules/command-palette";
+import UpdateRow from "@/components/molecules/update-row";
 import { useTheme } from "@/components/theme-provider";
 import {
   Sheet,
@@ -37,7 +39,7 @@ const CONTROL = cn(
   "inline-flex items-center justify-center rounded-control border border-rule",
   "bg-paper-2 text-ink-2",
   "transition-[background-color,border-color,transform] duration-short ease-out",
-  "hover:border-rule-2 hover:bg-paper-3 active:translate-y-px",
+  "hover:border-rule-2 hover:bg-paper-3 active:scale-95",
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
 );
 
@@ -90,7 +92,7 @@ function SupportLink({
 }
 
 function Header() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { data: status } = useGetPlatformStatus();
@@ -105,7 +107,7 @@ function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark";
   const isLive = Boolean(status?.botStatus);
   const handleCloseSheet = () => setOpen(false);
 
@@ -136,20 +138,21 @@ function Header() {
         </AppLink>
 
         {/* N13: the pill is visible for newcomers, the shortcut is for everyone
-            else. Below sm it collapses to the icon alone. */}
+            else. */}
         <button
           type="button"
           onClick={() => palette.setOpen(true)}
           aria-label="Search NoteBot"
           className={cn(
             CONTROL,
-            "h-10 gap-sm rounded-full px-2.5 sm:pl-sm sm:pr-2",
+            // On phones both this and the menu live in the tab bar.
+            "hidden h-10 gap-sm rounded-full pl-sm pr-2 md:inline-flex",
             "text-muted-foreground"
           )}
         >
           <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="affordance hidden text-sm sm:inline">Search</span>
-          <span className="label-mono hidden items-center gap-0.5 rounded border border-rule px-1.5 py-0.5 sm:inline-flex">
+          <span className="affordance text-sm">Search</span>
+          <span className="label-mono inline-flex items-center gap-0.5 rounded border border-rule px-1.5 py-0.5">
             <kbd>⌘</kbd>
             <kbd>K</kbd>
           </span>
@@ -170,7 +173,7 @@ function Header() {
             <button
               type="button"
               aria-label="Open navigation menu"
-              className={cn(CONTROL, "h-10 w-10 shrink-0")}
+              className={cn(CONTROL, "hidden h-10 w-10 shrink-0 md:inline-flex")}
             >
               <MenuMorph open={open} />
             </button>
@@ -198,6 +201,7 @@ function Header() {
                   onSelect={handleCloseSheet}
                 />
               ))}
+              <UpdateRow />
             </nav>
 
             <section
@@ -272,6 +276,11 @@ function Header() {
           </SheetContent>
         </Sheet>
       </header>
+
+      <TabBar
+        onSearch={() => palette.setOpen(true)}
+        onMenu={() => setOpen(true)}
+      />
 
       <CommandPalette open={palette.open} onOpenChange={palette.setOpen} />
     </>

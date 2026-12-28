@@ -55,3 +55,40 @@ export async function applyPwaUpdate(): Promise<void> {
     reloadOnce();
   }
 }
+
+export type UpdateCheck = "ready" | "current" | "offline" | "failed";
+
+/** A slow phone can need a while to download a new build. */
+const INSTALL_TIMEOUT_MS = 30_000;
+
+function installed(worker: ServiceWorker): Promise<void> {
+  return new Promise(resolve => {
+    const settle = () => {
+      if (worker.state === "installing") return;
+      worker.removeEventListener("statechange", settle);
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(resolve, INSTALL_TIMEOUT_MS);
+    worker.addEventListener("statechange", settle);
+    settle();
+  });
+}
+
+/** Asks the server for a newer build and waits until it is ready to use. */
+export async function checkForUpdate(): Promise<UpdateCheck> {
+  if (!navigator.onLine) return "offline";
+  if (!("serviceWorker" in navigator)) return "current";
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration) return "current";
+    if (!registration.waiting) {
+      await registration.update();
+      if (registration.installing) await installed(registration.installing);
+    }
+    if (registration.waiting) return "ready";
+    return registration.installing ? "failed" : "current";
+  } catch {
+    return "failed";
+  }
+}
