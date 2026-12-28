@@ -1,0 +1,869 @@
+/* Hallmark · genre: modern-minimal · macrostructure: Graphic novel · theme: Cobalt (brand-anchored, hue 252) · design-system: design.md
+ *
+ * Only what Tailwind can't say plainly: the panel grid, the captions that sit
+ * over the art, the diagram and the rolling digits. The motions design.md
+ * allows here: the scroll-told scenes, digit roll, "+N" float and the diagram's
+ * moving dot. */
+
+.about-story {
+  /* Bangla falls through to the subset; Latin never reaches it. */
+  --story-display: "Satoshi", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --story-body: "Geist", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+/* First visit: the static copy stands alone until the live page has mounted and
+ * removed it. Hidden, not stacked below, or the swap counts as layout shift. */
+#prerendered + #root {
+  display: none;
+}
+
+/* --- Night to morning --------------------------------------------------- */
+.story {
+  padding-bottom: var(--space-lg);
+  background: linear-gradient(
+    oklch(var(--c-story-night)) 0 62%,
+    oklch(var(--c-story-dusk)) 76%,
+    var(--color-paper) 97%
+  );
+}
+.story-head,
+.story-page {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--space-md);
+}
+.story-head {
+  padding-block: var(--space-lg) var(--space-lg);
+  color: oklch(var(--c-story-caption));
+}
+.story-head .label-mono,
+.story-head svg {
+  color: inherit;
+}
+.story-head h1 {
+  max-width: 14ch;
+  color: inherit;
+  font-size: clamp(2.35rem, 6.4vw, 5rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.story-lede {
+  max-width: 56ch;
+  margin-top: var(--space-md);
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  opacity: 0.88;
+}
+
+/* --- Panels -------------------------------------------------------------- */
+.story-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+.story-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.story-art {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid oklch(var(--c-story-line));
+  border-radius: 3px;
+  background: oklch(var(--c-story-dusk));
+}
+.story-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.story-caption {
+  position: relative;
+  margin: -36px var(--space-sm) var(--space-md);
+  padding: var(--space-md) 18px;
+  border: 2px solid oklch(var(--c-story-line));
+  border-radius: 3px;
+  background: oklch(var(--c-story-caption));
+  color: oklch(var(--c-story-caption-ink-2));
+  font-family: var(--story-body);
+  line-height: 1.55;
+}
+.story-caption h2 {
+  color: oklch(var(--c-story-caption-ink));
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.story-caption h2 + p {
+  margin-top: 6px;
+}
+.story-figure {
+  display: block;
+  margin-bottom: var(--space-2xs);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.story-message {
+  position: absolute;
+  top: 7%;
+  right: 7%;
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2xs);
+}
+.story-message p {
+  padding: 0.5em 0.9em;
+  border: 2px solid oklch(var(--c-story-line));
+  border-radius: 18px 18px 4px 18px;
+  background: oklch(var(--c-story-caption));
+  color: oklch(var(--c-story-caption-ink));
+  font-family: var(--story-body);
+  font-size: clamp(1rem, 1.9vw, 1.6rem);
+  font-weight: 600;
+}
+.story-message span {
+  padding: 1px var(--space-xs);
+  border-radius: 6px;
+  background: oklch(var(--c-story-night));
+  color: oklch(var(--c-story-caption));
+  font-size: 0.875rem;
+}
+
+/* --- How it works ---------------------------------------------------------
+ * A blueprint panel. Always dark, like the board in the picture above it. */
+.story-tech {
+  display: grid;
+  gap: var(--space-lg);
+  grid-column: 1 / -1;
+  padding: var(--space-lg) var(--space-md);
+  border: 2px solid oklch(var(--c-story-line));
+  border-radius: 3px;
+  background: oklch(var(--c-story-night));
+  color: oklch(var(--c-story-caption) / 0.8);
+}
+.story-tech h2,
+.story-tech b {
+  color: oklch(var(--c-story-caption));
+}
+.story-tech h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+}
+.story-tech button {
+  color: inherit;
+  text-align: left;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+.story-tech button:focus-visible {
+  outline: 2px solid oklch(var(--c-story-amber));
+  outline-offset: 2px;
+}
+.story-tech-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-md);
+}
+.story-tech-tabs button {
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid oklch(var(--c-story-caption) / 0.24);
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.story-tech-tabs button:hover {
+  border-color: oklch(var(--c-story-caption) / 0.5);
+}
+.story-tech-tabs button[aria-pressed="true"] {
+  border-color: oklch(var(--c-story-amber));
+  background: oklch(var(--c-story-amber));
+  color: oklch(var(--c-story-night));
+}
+.story-map {
+  position: relative;
+  display: grid;
+  gap: var(--space-lg);
+}
+.story-group {
+  min-width: 0;
+}
+.story-group h3 {
+  margin-bottom: var(--space-xs);
+  color: inherit;
+  font-family: var(--story-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.story-group > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.story-group button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: var(--space-xs) 10px;
+  border: 1px solid oklch(var(--c-story-caption) / 0.18);
+  border-radius: var(--radius-control);
+  background: oklch(var(--c-story-dusk));
+}
+.story-group button:hover {
+  border-color: oklch(var(--c-story-caption) / 0.5);
+}
+.story-group button[data-state="reached"] {
+  border-color: oklch(var(--c-story-amber) / 0.6);
+}
+.story-group button[data-state="here"],
+.story-group button[aria-pressed="true"] {
+  border-color: oklch(var(--c-story-amber));
+  box-shadow: 0 0 0 1px oklch(var(--c-story-amber));
+}
+.story-group svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.story-group button:not([data-state="idle"]) svg {
+  color: oklch(var(--c-story-amber));
+}
+.story-group span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+.story-group b {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.story-group small {
+  font-size: 0.8125rem;
+}
+.story-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.story-wires path {
+  fill: none;
+  stroke: oklch(var(--c-story-caption));
+  stroke-width: 1.5;
+  opacity: 0.22;
+  transition: opacity var(--dur-long) var(--ease-out);
+}
+.story-wires path[data-on="true"] {
+  stroke: oklch(var(--c-story-amber));
+  stroke-width: 2;
+  opacity: 1;
+}
+.story-packet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 3px solid oklch(var(--c-story-night));
+  border-radius: 50%;
+  background: oklch(var(--c-story-amber));
+  pointer-events: none;
+}
+.story-now {
+  position: sticky;
+  z-index: 1;
+  bottom: var(--space-sm);
+  padding: var(--space-sm) 14px;
+  border: 1px solid oklch(var(--c-story-amber));
+  border-radius: var(--radius-control);
+  background: oklch(var(--c-story-night));
+  line-height: 1.4;
+}
+.story-now b {
+  color: oklch(var(--c-story-amber));
+}
+.story-tech-side ol {
+  display: grid;
+  gap: 2px;
+}
+.story-tech-side ol[hidden] {
+  display: none;
+}
+.story-tech-side li button {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px var(--space-xs);
+  border-radius: var(--radius-control);
+  line-height: 1.4;
+}
+.story-tech-side li button:hover {
+  background: oklch(var(--c-story-dusk) / 0.6);
+}
+.story-tech-side li button[aria-current] {
+  background: oklch(var(--c-story-dusk));
+  color: oklch(var(--c-story-caption));
+}
+.story-tech-side li span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid oklch(var(--c-story-caption) / 0.3);
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.story-tech-side li [data-done="true"] span,
+.story-tech-side li [aria-current] span {
+  border-color: oklch(var(--c-story-amber));
+  color: oklch(var(--c-story-amber));
+}
+.story-tech-side li [aria-current] span {
+  background: oklch(var(--c-story-amber));
+  color: oklch(var(--c-story-night));
+}
+.story-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding-inline: var(--space-xs);
+}
+.story-replay:hover {
+  color: oklch(var(--c-story-caption));
+}
+.story-replay svg {
+  width: 16px;
+  height: 16px;
+}
+.story-about-node {
+  min-height: 3.2em;
+  padding-inline: var(--space-xs);
+  line-height: 1.5;
+}
+
+/* --- Founder ------------------------------------------------------------- */
+.story-founder {
+  display: grid;
+  gap: var(--space-lg);
+  align-items: center;
+  padding-top: var(--space-2xl);
+}
+.story-founder img {
+  width: 100%;
+  height: auto;
+  border: 2px solid oklch(var(--c-story-line));
+  border-radius: 3px;
+}
+.story-founder blockquote {
+  margin-top: var(--space-md);
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.story-founder-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-lg);
+  margin-top: var(--space-xs);
+}
+.story-founder-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  color: var(--color-ink);
+}
+.story-founder-links svg {
+  width: 18px;
+  height: 18px;
+}
+.story-founder-links span {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 4px;
+}
+
+/* --- Help links (always on a light caption, in both modes) --------------- */
+.story-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-lg);
+  margin-top: var(--space-2xs);
+}
+.story-help a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  color: oklch(var(--c-story-caption-ink));
+}
+.story-help a span {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 4px;
+}
+.story-help svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: transparent;
+  transition: fill var(--dur-short) var(--ease-out);
+}
+.story-star:hover svg,
+.story-star:focus-visible svg {
+  fill: currentColor;
+}
+
+/* --- The total ------------------------------------------------------------ */
+.story-measure {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: var(--space-md);
+}
+.story-measure:last-child {
+  padding-top: var(--space-2xl);
+}
+.story-stats {
+  padding-block: var(--space-2xl);
+}
+.story-total,
+.story-facts dd {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.story-total {
+  position: relative;
+  width: fit-content;
+  margin-block: var(--space-2xs);
+  font-size: clamp(3rem, 13.5vw, 9.5rem);
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+}
+.story-total-caption {
+  min-height: 3.2em;
+}
+.story-gain {
+  position: absolute;
+  top: 0.3em;
+  left: 100%;
+  margin-left: 0.5em;
+  color: var(--color-accent);
+  font-size: clamp(1rem, 2vw, 1.75rem);
+  letter-spacing: 0;
+  opacity: 0;
+}
+.story-share {
+  display: flex;
+  gap: 4px;
+  height: 12px;
+  margin-block: var(--space-sm);
+}
+.story-share span {
+  flex-basis: 0;
+  border-radius: 3px;
+  background: var(--color-accent);
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.story-share span + span {
+  background: var(--color-ink-2);
+}
+.story-share[data-source="app"] span + span,
+.story-share[data-source="bot"] span:first-child {
+  opacity: 0.22;
+}
+.story-sources {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 6px;
+}
+.story-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-rule);
+}
+.story-facts div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.story-facts dt {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.story-facts dd {
+  font-size: 1.9rem;
+}
+
+/* --- Elsewhere ------------------------------------------------------------- */
+.story-places {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+.story-place {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+}
+.story-place img {
+  width: 100%;
+  height: 100%;
+  min-height: 104px;
+  object-fit: cover;
+}
+
+/* --- Rolling digits. Generated content, so none of it is page text. -------- */
+.odo {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.16;
+}
+.odo-separator::before {
+  content: ",";
+}
+.odo-column {
+  height: 1.16em;
+  overflow: hidden;
+}
+.odo-strip {
+  display: block;
+}
+.odo-strip::before {
+  content: "0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9";
+  display: block;
+  white-space: pre;
+}
+.odo-strip[data-digit="1"] {
+  transform: translateY(-2.5%);
+}
+.odo-strip[data-digit="2"] {
+  transform: translateY(-5%);
+}
+.odo-strip[data-digit="3"] {
+  transform: translateY(-7.5%);
+}
+.odo-strip[data-digit="4"] {
+  transform: translateY(-10%);
+}
+.odo-strip[data-digit="5"] {
+  transform: translateY(-12.5%);
+}
+.odo-strip[data-digit="6"] {
+  transform: translateY(-15%);
+}
+.odo-strip[data-digit="7"] {
+  transform: translateY(-17.5%);
+}
+.odo-strip[data-digit="8"] {
+  transform: translateY(-20%);
+}
+.odo-strip[data-digit="9"] {
+  transform: translateY(-22.5%);
+}
+
+@media (min-width: 480px) {
+  .story-sources {
+    display: flex;
+    gap: var(--space-xs);
+  }
+  .story-sources button {
+    padding-inline: var(--space-md);
+  }
+}
+
+@media (min-width: 768px) {
+  .story-head,
+  .story-page,
+  .story-measure {
+    padding-inline: var(--space-lg);
+  }
+  .story-page {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .story-scene {
+    --panel-height: clamp(480px, 82svh, 760px);
+    grid-column: 1 / -1;
+  }
+  .story-scene-narrow,
+  .story-scene-wide {
+    --panel-height: clamp(420px, 66svh, 580px);
+  }
+  .story-scene-narrow {
+    grid-column: span 5;
+  }
+  .story-scene-wide {
+    grid-column: span 7;
+  }
+  .story-art {
+    aspect-ratio: auto;
+    height: var(--panel-height);
+  }
+  .story-panel-narrow .story-art,
+  .story-panel-wide .story-art {
+    height: var(--panel-height);
+  }
+  .story-caption {
+    position: absolute;
+    bottom: 28px;
+    max-width: min(400px, 46%);
+    margin: 0;
+    padding: 20px 22px;
+  }
+  .story-caption-left {
+    left: 28px;
+  }
+  .story-caption-right {
+    right: 28px;
+  }
+  .story-panel-narrow .story-caption,
+  .story-panel-wide .story-caption {
+    bottom: 20px;
+    left: 20px;
+    max-width: min(360px, 100% - 40px);
+  }
+  .story-tech {
+    padding: var(--space-xl) var(--space-lg);
+  }
+  .story-now {
+    display: none;
+  }
+  .story-map {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl) clamp(32px, 6vw, 88px);
+  }
+  .story-group > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .story-group-add {
+    grid-column: 1 / -1;
+  }
+  .story-group-add > div {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(16px, 3vw, 40px);
+  }
+  .story-founder {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+  .story-total-caption {
+    min-height: 0;
+  }
+  .story-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .story-places {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+  .story-place {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .story-place img {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (min-width: 1200px) {
+  .story-tech {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    column-gap: var(--space-2xl);
+  }
+  .story-tech-head {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .story-packet {
+    transition: transform 900ms var(--ease-in-out);
+  }
+  .story-gain {
+    animation: story-gain 1.6s var(--ease-out);
+  }
+}
+@keyframes story-gain {
+  0% {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+  25%,
+  60% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%);
+  }
+}
+
+/* --- The story, told by scrolling ------------------------------------------
+ * Each panel holds still while its scene scrolls past. The camera moves through
+ * the drawing, the words arrive on their cue, then the scene dims for the next.
+ *
+ * Scroll position drives all of it: no script, nothing runs on its own, and
+ * scrolling back rewinds. Browsers without scroll timelines, very short screens
+ * and readers who asked for less motion get the plain page, words included.
+ *
+ * Cues are percentages of the scene's whole trip across the screen. The panel
+ * is held from roughly 36% to 64%, so every cue lands inside that. */
+@media screen and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: cover 0% cover 100%) {
+    .story-scene {
+      --hold: 70svh;
+      --cue: 38%;
+      view-timeline: --scene block;
+    }
+    /* The room the panel is held for. */
+    .story-scene::after {
+      content: "";
+      display: block;
+      height: var(--hold);
+    }
+    .story-panel {
+      position: sticky;
+      /* Roughly centred for a typical phone panel, never under the header. */
+      top: calc(64px + max(12px, (100svh - 64px - 540px) / 2));
+    }
+
+    .story-art img,
+    .story-art,
+    .story-caption,
+    .story-message p,
+    .story-message span {
+      animation: linear both;
+      animation-timeline: --scene;
+    }
+    .story-art img {
+      animation-name: story-push;
+      animation-range: cover 5% cover 95%;
+    }
+    [data-camera="pull"] .story-art img {
+      animation-name: story-pull;
+    }
+    [data-camera="left"] .story-art img {
+      animation-name: story-left;
+    }
+    [data-camera="right"] .story-art img {
+      animation-name: story-right;
+    }
+    .story .story-art {
+      animation-name: story-dim;
+      animation-range: cover 66% cover 90%;
+    }
+    .story-caption {
+      animation-name: story-cue;
+      animation-range: cover var(--cue) cover calc(var(--cue) + 9%);
+    }
+    /* A caption with something focused in it must never be mid-cue. */
+    .story-caption:focus-within {
+      animation: none;
+    }
+
+    /* Scene one: the message lands, is "Seen", and nobody answers. */
+    .story-scene:has(.story-message) {
+      --hold: 95svh;
+      --cue: 50%;
+    }
+    .story-message p {
+      animation-name: story-cue;
+      animation-range: cover 33% cover 38%;
+    }
+    .story-message span {
+      animation-name: story-cue;
+      animation-range: cover 43% cover 46%;
+    }
+    /* The ask should not keep anyone waiting. */
+    .story ~ .story-page .story-scene {
+      --hold: 35svh;
+      --cue: 30%;
+    }
+
+    @media (min-width: 768px) {
+      .story-panel {
+        top: calc(64px + (100svh - 64px - var(--panel-height)) / 2);
+      }
+      /* Side by side, so the second line waits for the first. */
+      .story-scene-wide {
+        --cue: 48%;
+      }
+    }
+  }
+}
+
+@keyframes story-push {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.24);
+  }
+}
+@keyframes story-pull {
+  from {
+    transform: scale(1.3);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+@keyframes story-left {
+  from {
+    transform: scale(1.16) translateX(-5%);
+  }
+  to {
+    transform: scale(1.16) translateX(5%);
+  }
+}
+@keyframes story-right {
+  from {
+    transform: scale(1.16) translateX(5%);
+  }
+  to {
+    transform: scale(1.16) translateX(-5%);
+  }
+}
+@keyframes story-cue {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes story-dim {
+  to {
+    opacity: 0.35;
+  }
+}

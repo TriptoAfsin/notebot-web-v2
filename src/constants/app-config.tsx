@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   BrainIcon,
   HandHeart,
   House,
@@ -22,6 +23,9 @@ export const APP_CONFIG = {
     github: "https://github.com/TriptoAfsin",
     web: "https://www.triptex.me/",
   },
+  /** The MCP server's own page: how to connect Claude, ChatGPT and others. */
+  mcpLink: "https://ai.butexnotebot.com/",
+  analyticsApi: "https://analytics-api.butexnotebot.com",
   limit: {
     texGpt: 10,
   },
@@ -81,6 +85,12 @@ export const APP_HEADER_MENU = [
     label: "Count Converter",
     href: "https://triptoafsin.github.io/CountKoto-/",
     isExternal: true,
+  },
+  {
+    id: 9000,
+    icon: <BookOpen size={20} strokeWidth={1.5} />,
+    label: "Our Story",
+    href: "/about",
   },
   // Last on purpose: it is the only destination here that changes how the app behaves rather
   // than where you are, and it is what someone reaches for when content looks out of date.

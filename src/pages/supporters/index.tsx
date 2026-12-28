@@ -10,9 +10,11 @@ import {
   PageShell,
   PageTitle,
 } from "@/components/molecules/page-shell";
+import { Button } from "@/components/ui/button";
 import { APP_CONFIG } from "@/constants/app-config";
 import { APP_PATHS } from "@/constants/path-config";
 import { SUPPORTER_PACK_URL, SUPPORTERS } from "@/constants/supporters";
+import { Coffee, Star, Upload } from "lucide-react";
 
 const MONTH = new Intl.DateTimeFormat("en", { month: "short", year: "numeric" });
 
@@ -81,36 +83,55 @@ export default function SupportersPage() {
         ) : null}
       </div>
 
-      <div className="mt-lg max-w-[65ch] space-y-sm text-sm text-muted-foreground">
-        <p>
-          Want your name here? Pick up the NoteBot Supporter Pack on{" "}
+      <div className="mt-lg flex flex-wrap gap-sm">
+        <Button asChild className="h-11">
+          <a href={SUPPORTER_PACK_URL} target="_blank" rel="noopener noreferrer">
+            <Coffee aria-hidden="true" />
+            Tip in taka on SupportKori
+          </a>
+        </Button>
+        <Button asChild variant="outline" className="h-11">
           <a
-            href={SUPPORTER_PACK_URL}
+            href={APP_CONFIG.support.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="affordance link-accent font-medium"
           >
-            SupportKori
-          </a>{" "}
-          (in taka), or back NoteBot on{" "}
+            <Star aria-hidden="true" />
+            Star on GitHub
+          </a>
+        </Button>
+        <Button asChild variant="outline" className="h-11">
           <a
-            href={APP_CONFIG.support.patreon}
+            href={APP_CONFIG.submitLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="affordance link-accent font-medium"
           >
-            Patreon
+            <Upload aria-hidden="true" />
+            Share notes
           </a>
-          . Then email the name you want shown to{" "}
-          <a
-            href={`mailto:${APP_CONFIG.supportEmail}`}
-            className="affordance link-accent font-medium"
-          >
-            {APP_CONFIG.supportEmail}
-          </a>
-          .
-        </p>
+        </Button>
       </div>
+
+      <p className="mt-md max-w-[65ch] text-sm text-muted-foreground">
+        Want your name here? Pick up the Supporter Pack on SupportKori, then
+        email the name you want shown to{" "}
+        <a
+          href={`mailto:${APP_CONFIG.supportEmail}`}
+          className="affordance link-accent font-medium"
+        >
+          {APP_CONFIG.supportEmail}
+        </a>
+        . Outside Bangladesh, you can back NoteBot on{" "}
+        <a
+          href={APP_CONFIG.support.patreon}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="affordance link-accent font-medium"
+        >
+          Patreon
+        </a>
+        .
+      </p>
     </PageShell>
   );
 }

@@ -1,6 +1,6 @@
 /* Hallmark · footer: Ft2 inline single line · design-system: design.md
  *
- * A support row (GitHub star, Patreon, SupportKori) now sits above the line.
+ * A support row (SupportKori, GitHub star, share notes, Patreon) sits above the line.
  *
  * Same three pieces of information as before, in the same left/right split, but
  * on the paper ramp with a hairline rule above instead of a grey slab. The band
@@ -14,7 +14,7 @@ import { APP_CONFIG } from "@/constants/app-config";
 import { APP_PATHS } from "@/constants/path-config";
 import { useGithubStars } from "@/hooks/networking/content/github-stars";
 import { cn } from "@/lib/utils";
-import { Coffee, Star } from "lucide-react";
+import { Coffee, Star, Upload } from "lucide-react";
 
 /* Drawn at 20x14. The source was a 512px PNG at 6.1 KiB — every byte of it
  * wasted on a flag the size of a word. 460 B at 1x, 622 B at 2x. */
@@ -23,6 +23,7 @@ const PALESTINE_FLAG_SRCSET =
   "/icons/palestine-flag-40.webp 40w, /icons/palestine-flag-80.webp 80w";
 
 const LEGAL_LINKS = [
+  { label: "About", href: APP_PATHS.ABOUT },
   { label: "Settings", href: APP_PATHS.SETTINGS },
   { label: "Privacy", href: APP_PATHS.PRIVACY },
   { label: "Terms", href: APP_PATHS.TERMS },
@@ -45,7 +46,9 @@ function Divider() {
   );
 }
 
-/* The ask: one quiet line above the legal row. Hidden count until GitHub
+/* The ask, in order of how much it helps: a tip in taka, a GitHub star, notes,
+   then Patreon for anyone paying from abroad.
+   Only the tip gets a border, so it reads first. Hidden star count until GitHub
    answers, so a rate-limited visitor never sees a wrong or zero number. */
 function SupportRow() {
   const { data: stars } = useGithubStars();
@@ -54,11 +57,11 @@ function SupportRow() {
     <div
       className={cn(
         "container flex flex-col items-center gap-sm border-b border-rule px-md py-md text-center md:px-lg",
-        "lg:flex-row lg:justify-between lg:gap-lg lg:text-left"
+        "xl:flex-row xl:justify-between xl:gap-lg xl:text-left"
       )}
     >
       <p className="text-sm text-muted-foreground">
-        NoteBot is free and open source. Help keep it running, like{" "}
+        NoteBot is free. Help keep it running, like{" "}
         <AppLink
           to={APP_PATHS.SUPPORTERS}
           className="inline link-accent font-medium"
@@ -70,8 +73,28 @@ function SupportRow() {
 
       <nav
         aria-label="Support NoteBot"
-        className="flex flex-wrap items-center justify-center gap-x-md gap-y-2xs"
+        className="flex flex-wrap items-center justify-center gap-x-md gap-y-xs"
       >
+        <a
+          href={APP_CONFIG.support.supportKori}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            "affordance inline-flex h-11 items-center gap-xs rounded-control px-md",
+            "border border-tip/60 bg-tip/10 text-sm font-medium text-foreground",
+            "transition-[background-color,border-color,transform] duration-short ease-out",
+            "hover:border-tip hover:bg-tip/20 active:translate-y-px active:duration-micro",
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
+          )}
+        >
+          <Coffee
+            className="h-[18px] w-[18px] shrink-0 text-tip"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          Tip in taka on SupportKori
+        </a>
+
         <a
           href={APP_CONFIG.support.github}
           target="_blank"
@@ -94,6 +117,22 @@ function SupportRow() {
         <Divider />
 
         <a
+          href={APP_CONFIG.submitLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={SUPPORT_LINK}
+        >
+          <Upload
+            className="h-4 w-4 shrink-0"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+          <span className={SUPPORT_LABEL}>Share notes</span>
+        </a>
+
+        <Divider />
+
+        <a
           href={APP_CONFIG.support.patreon}
           target="_blank"
           rel="noopener noreferrer"
@@ -102,22 +141,6 @@ function SupportRow() {
           <PatreonMark className="h-[15px] w-[15px] shrink-0 text-patreon" />
           <span className={SUPPORT_LABEL}>Back us on Patreon</span>
         </a>
-
-        <Divider />
-
-        <a
-          href={APP_CONFIG.support.supportKori}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={SUPPORT_LINK}
-        >
-          <Coffee
-            className="h-4 w-4 shrink-0 text-tip"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          <span className={SUPPORT_LABEL}>Tip in taka on SupportKori</span>
-        </a>
       </nav>
     </div>
   );
@@ -125,7 +148,7 @@ function SupportRow() {
 
 export default function Footer() {
   return (
-    <footer className="mt-2xl border-t border-rule bg-paper-2">
+    <footer className="relative z-raised mt-2xl border-t border-rule bg-paper-2">
       <SupportRow />
       <div
         className={cn(
@@ -149,7 +172,7 @@ export default function Footer() {
           />
 
           <nav
-            aria-label="Legal"
+            aria-label="About and legal"
             className="flex flex-wrap items-center justify-center gap-x-md gap-y-xs"
           >
             {LEGAL_LINKS.map(link => (

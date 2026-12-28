@@ -50,12 +50,15 @@ function SupportLink({
   icon,
   label,
   detail,
+  emphasis = false,
   onSelect,
 }: {
   href: string;
   icon: ReactNode;
   label: string;
   detail: string;
+  /** The one ask that matters most gets the tinted surface. */
+  emphasis?: boolean;
   onSelect: () => void;
 }) {
   return (
@@ -64,7 +67,10 @@ function SupportLink({
       target="_blank"
       rel="noopener noreferrer"
       onClick={onSelect}
-      className={SUPPORT_ROW}
+      className={cn(
+        SUPPORT_ROW,
+        emphasis && "mb-2xs border border-tip/60 bg-tip/10 hover:bg-tip/20"
+      )}
     >
       <span className="flex w-[18px] shrink-0 justify-center">{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -182,9 +188,23 @@ function Header() {
 
             <section
               aria-label="Support NoteBot"
-              className="-mx-2xs mt-lg grid gap-3xs border-t border-rule pt-md"
+              className="-mx-2xs mt-lg grid grid-cols-[minmax(0,1fr)] gap-3xs border-t border-rule pt-md"
             >
               <span className="label-mono px-sm pb-2xs">Support NoteBot</span>
+              <SupportLink
+                href={APP_CONFIG.support.supportKori}
+                icon={
+                  <Coffee
+                    className="h-[18px] w-[18px] text-tip"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                }
+                emphasis
+                label="Tip in taka"
+                detail="As much as you can, on SupportKori"
+                onSelect={handleCloseSheet}
+              />
               <SupportLink
                 href={APP_CONFIG.support.github}
                 icon={<GithubMark className="h-[18px] w-[18px] text-foreground" />}
@@ -200,20 +220,7 @@ function Header() {
                 href={APP_CONFIG.support.patreon}
                 icon={<PatreonMark className="h-[17px] w-[17px] text-patreon" />}
                 label="Back us on Patreon"
-                detail="Monthly support keeps servers on"
-                onSelect={handleCloseSheet}
-              />
-              <SupportLink
-                href={APP_CONFIG.support.supportKori}
-                icon={
-                  <Coffee
-                    className="h-[18px] w-[18px] text-tip"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                }
-                label="Tip in taka"
-                detail="As much as you can, on SupportKori"
+                detail="For supporters outside Bangladesh"
                 onSelect={handleCloseSheet}
               />
             </section>

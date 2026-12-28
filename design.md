@@ -190,8 +190,11 @@ app** — this redesign replaces the visual and interaction layer only.
   the single route entrance.
 - **Tool page** (`/tex-gpt`) — **Workbench**. Function carries the page: transcript,
   composer, suggestion chips, reference disclosure. No enrichment, no decoration.
-- **Content page** (`/jokes`, `/about`) — Index-First's quieter sibling: one card,
-  typography only.
+- **Content page** (`/jokes`) — Index-First's quieter sibling: one card, typography
+  only.
+- **Story page** (`/about`) — **Graphic novel**. The one page that is a poster, not
+  an instrument. Full-width inked panels run from night to morning, each with a
+  caption box set over the art, then the live request total.
 
 ## Navigation and footer
 
@@ -204,9 +207,11 @@ app** — this redesign replaces the visual and interaction layer only.
 - **Footer — Ft2 inline single line.** Hairline rule above, one row: copyright,
   author credit, solidarity line. No columns, no social row.
 - **Support row** (above the footer line, and as a "Support NoteBot" group in the
-  nav sheet): GitHub star with the live count, Patreon, SupportKori. Brand marks
+  nav sheet): SupportKori first, then the GitHub star with its live count, then
+  share notes, then Patreon. Brand marks
   are a fourth icon role (`icons/brand-marks.tsx`, filled, ≤ 18 px), tinted by the
-  `patreon` / `tip` tokens. Text links only, never buttons or a banner.
+  `patreon` / `tip` tokens. SupportKori alone gets a `tip` border and tint; the
+  rest are text links. Never a banner.
 
 ## CTA voice
 
@@ -221,6 +226,16 @@ app** — this redesign replaces the visual and interaction layer only.
 - Launcher page MAY use the dimensional icon set at full size (Tier-B enrichment).
 - Browse pages MUST NOT use enrichment — the link list is the content. Small
   dimensional section marks are allowed at 32 px in the title row.
+- Story page MAY use the inked illustrations in `public/story/`. One style only:
+  brush-pen line, cross-hatching, natural proportions, navy with warm amber. Never
+  cartoon, 3D or flat vector. Panels use a 2px `--c-story-line` border and 3px
+  corners; captions stay light in both modes. Nothing here moves to other pages.
+- Story page motion is the scroll-told scenes (panel holds, camera moves, words
+  arrive on cue), digit roll, the "+N" float and the dot that travels the "How it
+  works" diagram: four, one over the cap, on this page only. Scenes are driven by
+  scroll position alone and are off for reduced motion and very short screens.
+  The diagram shows only services that really run. A "+N" is always a
+  real change in the total, never simulated.
 - Tool page MUST NOT use enrichment.
 - The old decorative `position: absolute` corner PNGs on browse pages are removed:
   they overlapped content on small viewports and are pure decoration.

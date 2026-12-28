@@ -56,6 +56,16 @@
     --c-patreon: 60% 0.2 25;
     --c-tip: 60% 0.13 70;
 
+    /* The /about story. Panels and captions read the same in both modes, like
+       a printed comic page, so .dark does not override these. */
+    --c-story-night: 17% 0.035 258;
+    --c-story-dusk: 30% 0.05 256;
+    --c-story-line: 13% 0.03 258;
+    --c-story-amber: 81% 0.135 76;
+    --c-story-caption: 98.4% 0.004 252;
+    --c-story-caption-ink: 21% 0.02 252;
+    --c-story-caption-ink-2: 38% 0.016 252;
+
     /* Avatar gradient — accent into violet. Identity, not decoration: the ban on
        gradients covers headlines and hero backgrounds, not an avatar chip. */
     /* Blue → teal, not blue → magenta. A blue-to-purple gradient is the single

@@ -51,6 +51,9 @@ export default defineConfig({
           "apple-touch-icon-*.png",
           "maskable-icon-*.png",
         ],
+        /* The /about illustrations are ~1.5 MB. Only people who open that page
+         * should download them. */
+        globIgnores: ["story/**"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           {

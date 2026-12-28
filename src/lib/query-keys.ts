@@ -11,6 +11,8 @@ export const queryKeys = {
   status: () => ["status"] as const,
   jokes: () => ["jokes"] as const,
   githubStars: (repo: string) => ["github-stars", repo] as const,
+  requestTotals: () => ["request-totals"] as const,
+  topNoteSubjects: () => ["top-note-subjects"] as const,
   results: (limit?: number) => ["results", limit ?? null] as const,
 
   notes: {
@@ -57,6 +59,8 @@ export const STALE_TIME = {
   /** Live GitHub star count. Short enough to feel live, long enough to stay
    *  well under GitHub's 60 unauthenticated requests an hour. */
   stars: 5 * 60 * 1000,
+  /** Running request total on /about. */
+  totals: 60 * 1000,
   /** Jokes are the point of asking again. Never cache. */
   volatile: 0,
 } as const;

@@ -6,7 +6,7 @@ Everything here is contributed by students. NoteBot is an independent project: i
 
 Notes on reading this site programmatically:
 
-- It is a client-rendered single-page app, so fetching a page URL returns an application shell, not the content. Rendering the page in a browser is the way to read it.
+- [About](/about) is plain HTML and can be fetched directly. Every other page is client-rendered: fetching it returns an application shell, so render it in a browser to read it.
 - Many notes, papers and syllabi are not files on this domain — they are links out to Google Drive and other hosts.
 - Material is organized by level (1–4), then subject, then topic. Syllabi are organized by admission batch, then department.
 
@@ -19,7 +19,7 @@ Notes on reading this site programmatically:
 - [Syllabus](/syllabus): Syllabi by batch and department: `/syllabus/{batch}`, `/syllabus/{batch}/{dept}`.
 - [Results](/results): Published exam results, mirrored from official notices for convenience.
 - [TexGPT](/tex-gpt): Retrieval-augmented assistant over the archive. Limited to 10 questions per day per browser; answers can be wrong and should be checked against the source notes.
-- [About](/about): What NoteBot is and where else it runs.
+- [About](/about): What NoteBot is, how it started in 2018, and how many requests it has answered.
 
 ## Legal
 
